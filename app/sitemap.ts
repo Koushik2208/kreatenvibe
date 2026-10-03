@@ -143,7 +143,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 // SCALING PAST 50,000 URLS
 //
 // Google's protocol caps a single sitemap file at 50,000 URLs. If
-// getDynamicBlogs()/getDynamicProjects()/getDynamicProducts() ever grow past
+// getDynamicBlogs()/getDynamicProjects() ever grow past
 // that combined total, replace the single `sitemap()` export above with
 // `generateSitemaps()` + a chunked `sitemap(props)`, e.g.:
 //
