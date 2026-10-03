@@ -1,11 +1,55 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { EnvelopeSimple, Phone } from "@phosphor-icons/react/dist/ssr";
 import ContactForm from "@/components/sections/ContactForm";
 import { CONTACT } from "@/lib/contact";
 
+export const metadata: Metadata = {
+  title: "Start Your Project & Contact Engineering | KreatenVibe",
+  description:
+    "Discuss your business workflows, operational friction, and custom software requirements directly with the engineering team at KreatenVibe.",
+  alternates: {
+    canonical: "https://kreatenvibe.com/contact",
+  },
+  openGraph: {
+    title: "Start Your Project & Contact Engineering | KreatenVibe",
+    description:
+      "Discuss your business workflows, operational friction, and custom software requirements directly with the engineering team at KreatenVibe.",
+    url: "https://kreatenvibe.com/contact",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Start Your Project & Contact Engineering | KreatenVibe",
+    description:
+      "Discuss your business workflows, operational friction, and custom software requirements directly with the engineering team at KreatenVibe.",
+  },
+};
+
+const contactPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  name: "Contact KreatenVibe",
+  description: "Direct engineering consultation for custom business software, CRM systems, and workflow automation.",
+  url: "https://kreatenvibe.com/contact",
+  mainEntity: {
+    "@type": "Organization",
+    name: "KreatenVibe",
+    email: CONTACT.email,
+    telephone: CONTACT.phoneE164,
+    url: "https://kreatenvibe.com",
+  },
+};
+
 export default function ContactPage() {
   return (
     <main className="bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(contactPageSchema),
+        }}
+      />
       {/* Hero */}
       <section className="mx-auto max-w-7xl px-6 pb-20 pt-20 lg:px-8 lg:pb-28 lg:pt-32">
         <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">

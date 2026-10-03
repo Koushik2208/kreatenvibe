@@ -36,9 +36,11 @@ const STATIC_ROUTES: StaticRoute[] = [
   { path: "", changeFrequency: "weekly", priority: 1.0 },
   { path: "/services", changeFrequency: "monthly", priority: 0.8 },
   { path: "/work", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/blog", changeFrequency: "daily", priority: 0.8 },
   { path: "/about", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/blog", changeFrequency: "daily", priority: 0.8 },
   { path: "/contact", changeFrequency: "yearly", priority: 0.6 },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
 ];
 
 // ---------------------------------------------------------------------------
@@ -54,13 +56,17 @@ const STATIC_ROUTES: StaticRoute[] = [
 
 const getDynamicBlogs = unstable_cache(
   async (): Promise<DynamicEntry[]> => {
-    await dbConnect();
-    const posts = await BlogPost.find({ published: true })
-      .select("slug updatedAt")
-      .sort({ publishedAt: -1 })
-      .lean<{ slug: string; updatedAt: Date }[]>();
+    try {
+      await dbConnect();
+      const posts = await BlogPost.find({ published: true })
+        .select("slug updatedAt")
+        .sort({ publishedAt: -1 })
+        .lean<{ slug: string; updatedAt: Date }[]>();
 
-    return posts.map((post) => ({ slug: post.slug, updatedAt: post.updatedAt }));
+      return posts.map((post) => ({ slug: post.slug, updatedAt: post.updatedAt }));
+    } catch {
+      return [];
+    }
   },
   ["sitemap-blogs"],
   { revalidate: 3600, tags: ["sitemap-blogs"] }
@@ -68,26 +74,25 @@ const getDynamicBlogs = unstable_cache(
 
 const getDynamicProjects = unstable_cache(
   async (): Promise<DynamicEntry[]> => {
-    await dbConnect();
-    const projects = await Project.find({})
-      .select("slug updatedAt")
-      .sort({ order: 1 })
-      .lean<{ slug: string; updatedAt: Date }[]>();
+    try {
+      await dbConnect();
+      const projects = await Project.find({})
+        .select("slug updatedAt")
+        .sort({ order: 1 })
+        .lean<{ slug: string; updatedAt: Date }[]>();
 
-    return projects.map((project) => ({ slug: project.slug, updatedAt: project.updatedAt }));
+      const mapped = projects.map((project) => ({ slug: project.slug, updatedAt: project.updatedAt }));
+      if (!mapped.some((p) => p.slug === "mylaru-infra")) {
+        mapped.push({ slug: "mylaru-infra", updatedAt: new Date() });
+      }
+      return mapped;
+    } catch {
+      return [{ slug: "mylaru-infra", updatedAt: new Date() }];
+    }
   },
   ["sitemap-projects"],
   { revalidate: 3600, tags: ["sitemap-projects"] }
 );
-
-/**
- * Placeholder for a future commerce catalog. There is no Product model yet —
- * wire this to a real collection/CMS query (mirroring getDynamicBlogs above)
- * the moment one exists, and add a matching entry map in `sitemap()` below.
- */
-async function getDynamicProducts(): Promise<DynamicEntry[]> {
-  return [];
-}
 
 // ---------------------------------------------------------------------------
 // Sitemap entry point
@@ -101,10 +106,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route.priority,
   }));
 
-  const [blogs, projects, products] = await Promise.all([
+  const [blogs, projects] = await Promise.all([
     getDynamicBlogs(),
     getDynamicProjects(),
-    getDynamicProducts(),
   ]);
 
   const blogEntries: MetadataRoute.Sitemap = blogs.map((post) => ({
@@ -121,14 +125,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const productEntries: MetadataRoute.Sitemap = products.map((product) => ({
-    url: `${BASE_URL}/products/${product.slug}`,
-    lastModified: product.updatedAt,
-    changeFrequency: "weekly" as const,
-    priority: 0.6,
-  }));
-
-  const entries = [...staticEntries, ...blogEntries, ...projectEntries, ...productEntries];
+  const entries = [...staticEntries, ...blogEntries, ...projectEntries];
 
   if (entries.length > MAX_URLS_PER_SITEMAP) {
     // Past this point Google will only crawl the first 50,000 URLs and ignore

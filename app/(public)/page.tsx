@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { getProjects } from "@/lib/actions/project.action";
@@ -13,6 +14,28 @@ import { WhyKreatenVibeSection } from "@/components/sections/home/WhyKreatenVibe
 import { HomeCtaSection } from "@/components/sections/home/HomeCtaSection";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "KreatenVibe — Custom Business Software, CRM & Automation Systems",
+  description:
+    "We build purpose-built business software, custom CRM platforms, internal operational tools, and workflow automations that replace spreadsheets and manual work.",
+  alternates: {
+    canonical: "https://kreatenvibe.com",
+  },
+  openGraph: {
+    title: "KreatenVibe — Custom Business Software, CRM & Automation Systems",
+    description:
+      "We build purpose-built business software, custom CRM platforms, internal operational tools, and workflow automations that replace spreadsheets and manual work.",
+    url: "https://kreatenvibe.com",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "KreatenVibe — Custom Business Software, CRM & Automation Systems",
+    description:
+      "We build purpose-built business software, custom CRM platforms, internal operational tools, and workflow automations that replace spreadsheets and manual work.",
+  },
+};
 
 const faqs = [
   {

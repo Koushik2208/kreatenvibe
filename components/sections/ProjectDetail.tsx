@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
   MagnifyingGlassPlus,
   Play,
+  Quotes,
 } from "@phosphor-icons/react";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { CtaButton } from "@/components/ui/CtaButton";
@@ -196,7 +197,7 @@ export default function ProjectDetail({
                   <div className="hero-parallax-track relative h-[135%] w-full will-change-transform">
                     <Image
                       src={heroMedia.url}
-                      alt={`${project.title} featured view`}
+                      alt={`${project.title} — custom system interface overview and dashboard`}
                       fill
                       priority
                       unoptimized
@@ -379,7 +380,7 @@ export default function ProjectDetail({
                       >
                         <Image
                           src={item.url}
-                          alt={`${project.title} artifact ${index + 1}`}
+                          alt={`${project.title} — screenshot demonstrating operational workflow view ${index + 1}`}
                           fill
                           unoptimized
                           sizes={
@@ -439,6 +440,57 @@ export default function ProjectDetail({
                     </p>
                   ) : null
                 )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ========================================================================= */}
+      {/* CLIENT TESTIMONIAL (MYLARU INFRA / VERIFIED CLIENT FEEDBACK)              */}
+      {/* ========================================================================= */}
+      {(project.slug.includes("mylaru") || project.title.toLowerCase().includes("mylaru")) && (
+        <section className="py-20 sm:py-28 bg-[#f7f6f3] border-y border-foreground/[0.06]">
+          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+              <div className="lg:col-span-4 lg:sticky lg:top-28">
+                <div className="flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">
+                  <Quotes weight="fill" className="h-4 w-4" />
+                  <span>Client Verification</span>
+                </div>
+                <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-foreground leading-tight">
+                  In their own words.
+                </h2>
+                <div className="mt-6 pt-6 border-t border-foreground/10">
+                  <p className="font-heading text-xl font-bold text-foreground">
+                    Mylaru Infra
+                  </p>
+                  <p className="mt-1 font-sans text-sm text-muted">
+                    Construction &amp; Infrastructure Operations
+                  </p>
+                  <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-foreground/80 border border-foreground/10 shadow-2xs">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    <span>Verified Client Review</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-8">
+                <div className="rounded-3xl bg-white p-8 sm:p-12 border border-foreground/[0.08] shadow-sm space-y-6">
+                  <Quotes weight="fill" className="h-10 w-10 text-accent/25" />
+
+                  <blockquote className="space-y-6 font-sans text-lg sm:text-xl lg:text-2xl font-normal leading-relaxed text-foreground/90">
+                    <p>
+                      &ldquo;KreatenVibe helped us bring several parts of our construction operations into one system. From managing project activities and expenses to tracking procurement, budgets, and client-related information, the system was built around the way we actually work, rather than forcing us into a generic software solution.&rdquo;
+                    </p>
+                    <p>
+                      &ldquo;What I appreciated most was being able to directly discuss our requirements with the developer and refine the system as the project evolved.&rdquo;
+                    </p>
+                    <p className="font-medium text-foreground">
+                      &ldquo;It has made our day-to-day operations much more organized and given us better visibility into our projects.&rdquo;
+                    </p>
+                  </blockquote>
+                </div>
               </div>
             </div>
           </div>

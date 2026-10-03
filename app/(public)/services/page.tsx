@@ -1,5 +1,78 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+
+export const metadata: Metadata = {
+  title: "Custom Business Software, CRM & Systems Engineering Services | KreatenVibe",
+  description:
+    "Explore KreatenVibe's custom software development services: purpose-built CRMs, internal dashboards, automated billing, web applications, and AI workflow automation.",
+  alternates: {
+    canonical: "https://kreatenvibe.com/services",
+  },
+  openGraph: {
+    title: "Custom Business Software, CRM & Systems Engineering Services | KreatenVibe",
+    description:
+      "Explore KreatenVibe's custom software development services: purpose-built CRMs, internal dashboards, automated billing, web applications, and AI workflow automation.",
+    url: "https://kreatenvibe.com/services",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Custom Business Software, CRM & Systems Engineering Services | KreatenVibe",
+    description:
+      "Explore KreatenVibe's custom software development services: purpose-built CRMs, internal dashboards, automated billing, web applications, and AI workflow automation.",
+  },
+};
+
+const servicesListSchema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  serviceType: "Custom Software Engineering & Business Systems",
+  provider: {
+    "@type": "Organization",
+    name: "KreatenVibe",
+    url: "https://kreatenvibe.com",
+  },
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Digital Systems & Software Services",
+    itemListElement: [
+      {
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: "Custom Business Software",
+          description: "Purpose-built digital systems engineered for unique operational workflows.",
+        },
+      },
+      {
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: "CRM Systems & Customer Portals",
+          description: "Centralized platforms for client records, lead pipelines, communication, and follow-ups.",
+        },
+      },
+      {
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: "Internal Tools & Dashboards",
+          description: "Secure dashboards replacing spreadsheets for operations, reporting, and team management.",
+        },
+      },
+      {
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: "AI & Workflow Automation",
+          description: "System integrations and workflow automations eliminating repetitive manual data entry.",
+        },
+      },
+    ],
+  },
+};
 
 const services = [
   {
@@ -8,6 +81,8 @@ const services = [
     description:
       "Build the software your business actually needs instead of forcing your workflow into a generic product. We create purpose-built systems for unique business processes, operations, and customer experiences.",
     image: "https://ik.imagekit.io/qg9tid500w/services/Custom%20Business%20Software.png",
+    caseStudyLink: "/work/mylaru-infra",
+    caseStudyText: "See Mylaru Infra case study",
   },
   {
     number: "02",
@@ -15,6 +90,8 @@ const services = [
     description:
       "Bring customer information, enquiries, follow-ups, appointments, communication, and account activity into one organized system designed around your customer journey.",
     image: "https://ik.imagekit.io/qg9tid500w/services/crm%20dashboard.png",
+    caseStudyLink: "/work",
+    caseStudyText: "View CRM case studies",
   },
   {
     number: "03",
@@ -22,6 +99,8 @@ const services = [
     description:
       "Replace spreadsheets and fragmented internal processes with secure tools and dashboards that help your team manage operations, data, tasks, and reporting more effectively.",
     image: "https://ik.imagekit.io/qg9tid500w/services/Internal%20Tools.png",
+    caseStudyLink: "/work/mylaru-infra",
+    caseStudyText: "See construction management system",
   },
   {
     number: "04",
@@ -63,6 +142,12 @@ const services = [
 export default function ServicesPage() {
   return (
     <main className="bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(servicesListSchema),
+        }}
+      />
       {/* Hero */}
       <section className="mx-auto max-w-7xl px-6 pb-24 pt-20 lg:px-8 lg:pb-32 lg:pt-32">
         <div className="max-w-5xl">
@@ -106,6 +191,18 @@ export default function ServicesPage() {
                   <p className="mt-6 max-w-xl font-sans text-lg leading-8 text-muted">
                     {service.description}
                   </p>
+
+                  {"caseStudyLink" in service && service.caseStudyLink && (
+                    <div className="mt-6">
+                      <Link
+                        href={service.caseStudyLink}
+                        className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-foreground hover:text-accent transition-colors group"
+                      >
+                        <span>{"caseStudyText" in service ? service.caseStudyText : "Explore related work"}</span>
+                        <ArrowUpRight weight="bold" className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </Link>
+                    </div>
+                  )}
                 </div>
 
                 {/* Visual placeholder / Image */}

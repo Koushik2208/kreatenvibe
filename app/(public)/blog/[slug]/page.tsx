@@ -1,8 +1,9 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { getBlogPostBySlug } from "@/lib/actions/blog.action";
-import { formatDate } from "@/lib/utils";
+import { formatDate, truncateCleanly } from "@/lib/utils";
 
 const markdownComponents: Components = {
   h1: ({ children }) => (
@@ -56,11 +57,54 @@ const markdownComponents: Components = {
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={typeof src === "string" ? src : undefined}
-      alt={alt ?? ""}
+      alt={alt ?? "Blog post illustration"}
       className="mt-6 w-full rounded-xl"
     />
   ),
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await getBlogPostBySlug(slug);
+  if (!result.success || !result.data || !result.data.published) {
+    return {
+      title: "Article Not Found | KreatenVibe",
+      description: "The requested article could not be found.",
+    };
+  }
+
+  const post = result.data;
+  const rawDescription = post.excerpt || post.content?.replace(/[#*`_[\]]/g, "") || `Read ${post.title} on the KreatenVibe engineering blog.`;
+  const cleanDescription = truncateCleanly(rawDescription.replace(/\s+/g, " ").trim(), 155);
+  const canonicalUrl = `https://kreatenvibe.com/blog/${post.slug}`;
+  const images = post.coverImage?.url ? [post.coverImage.url] : ["https://kreatenvibe.com/logo/kreatenvibe-logo.png"];
+
+  return {
+    title: `${post.title} | KreatenVibe Blog`,
+    description: cleanDescription,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title: `${post.title} | KreatenVibe Blog`,
+      description: cleanDescription,
+      url: canonicalUrl,
+      type: "article",
+      publishedTime: post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined,
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${post.title} | KreatenVibe Blog`,
+      description: cleanDescription,
+      images,
+    },
+  };
+}
 
 export default async function BlogPostPage({
   params,
@@ -73,8 +117,42 @@ export default async function BlogPostPage({
 
   const post = result.data;
 
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.excerpt || truncateCleanly(post.content?.replace(/[#*`_[\]]/g, "").trim(), 155),
+    datePublished: post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined,
+    dateModified: post.updatedAt ? new Date(post.updatedAt).toISOString() : undefined,
+    author: {
+      "@type": "Organization",
+      name: "KreatenVibe",
+      url: "https://kreatenvibe.com",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "KreatenVibe",
+      url: "https://kreatenvibe.com",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://kreatenvibe.com/logo/kreatenvibe-logo.png",
+      },
+    },
+    image: post.coverImage?.url || "https://kreatenvibe.com/logo/kreatenvibe-logo.png",
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://kreatenvibe.com/blog/${post.slug}`,
+    },
+  };
+
   return (
     <main className="bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleSchema),
+        }}
+      />
       <article className="mx-auto max-w-3xl px-6 pb-24 pt-20 lg:px-8 lg:pt-32">
         {post.tags && post.tags.length > 0 && (
           <div className="flex flex-wrap gap-2">

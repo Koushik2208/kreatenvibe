@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { getProjectBySlug, getProjects } from "@/lib/actions/project.action";
 import ProjectDetail from "@/components/sections/ProjectDetail";
+import { truncateCleanly } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!result.success || !project) {
     return {
-      title: "Project Not Found",
-      description: "The requested project could not be found.",
+      title: "Project Not Found | KreatenVibe",
+      description: "The requested case study could not be found.",
     };
   }
 
@@ -26,19 +27,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ?.filter((m) => m.type === "image")
       .map((m) => m.url) || [];
 
+  const rawDescription = project.challenge || project.whatWeBuilt || `Read about our custom software engineering work on ${project.title}`;
+  const cleanDescription = truncateCleanly(rawDescription.replace(/\s+/g, " ").trim(), 155);
+  const canonicalUrl = `https://kreatenvibe.com/work/${project.slug}`;
+
   return {
-    title: project.title,
-    description: project.challenge?.substring(0, 160) || `Read about our work on ${project.title}`,
+    title: `${project.title} | KreatenVibe Case Study`,
+    description: cleanDescription,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
-      title: project.title,
-      description: project.challenge?.substring(0, 160) || `Read about our work on ${project.title}`,
-      images: images,
+      title: `${project.title} | KreatenVibe Case Study`,
+      description: cleanDescription,
+      url: canonicalUrl,
+      type: "article",
+      images: images.length > 0 ? images : ["https://kreatenvibe.com/logo/kreatenvibe-logo.png"],
     },
     twitter: {
       card: "summary_large_image",
-      title: project.title,
-      description: project.challenge?.substring(0, 160) || `Read about our work on ${project.title}`,
-      images: images,
+      title: `${project.title} | KreatenVibe Case Study`,
+      description: cleanDescription,
+      images: images.length > 0 ? images : ["https://kreatenvibe.com/logo/kreatenvibe-logo.png"],
     },
   };
 }
@@ -97,8 +107,33 @@ export default async function ProjectPage({ params }: Props) {
     // Graceful fallback
   }
 
+  const caseStudySchema = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: project.title,
+    headline: project.title,
+    description: project.challenge || project.whatWeBuilt,
+    author: {
+      "@type": "Organization",
+      name: "KreatenVibe",
+      url: "https://kreatenvibe.com",
+    },
+    provider: {
+      "@type": "Organization",
+      name: "KreatenVibe",
+      url: "https://kreatenvibe.com",
+    },
+    url: `https://kreatenvibe.com/work/${project.slug}`,
+  };
+
   return (
     <main className="bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(caseStudySchema),
+        }}
+      />
       <ProjectDetail
         project={project}
         prevProject={prevProject}

@@ -20,6 +20,16 @@ export function truncate(str: string, length: number): string {
   return str.length > length ? str.slice(0, length) + "..." : str;
 }
 
+export function truncateCleanly(str: string, maxLength: number): string {
+  if (!str || str.length <= maxLength) return str;
+  const sub = str.slice(0, maxLength);
+  const lastSpace = sub.lastIndexOf(" ");
+  if (lastSpace > maxLength * 0.65) {
+    return sub.slice(0, lastSpace).trim() + "...";
+  }
+  return sub.trim() + "...";
+}
+
 /**
  * Ensures ImageKit URLs bypass transformation if needed to prevent 400 Bad Request
  * when an image exceeds 25 Megapixels.

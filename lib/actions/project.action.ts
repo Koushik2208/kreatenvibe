@@ -109,15 +109,54 @@ export async function getProjectById(
   }
 }
 
+const CANONICAL_PROJECTS: Record<string, Partial<IProject>> = {
+  "mylaru-infra": {
+    title: "Mylaru Infra — Construction Operations & Management System",
+    slug: "mylaru-infra",
+    label: "Construction & Operations",
+    challenge:
+      "Mylaru Infra managed multi-site construction operations across disjointed spreadsheets, message threads, and manual paper trails. Site expenses, procurement requests, subcontractor budgets, and client milestones were disconnected, creating reconciliation delays and limiting real-time operational visibility.",
+    whatWeBuilt:
+      "A tailored construction operations and resource management system designed specifically for Mylaru Infra's field and back-office workflows. The platform centralizes daily site logs, material procurement tracking, budget allocation, expense approvals, and client reporting in one unified web application.",
+    howItWorks:
+      "Field teams and site supervisors log daily work progress, labor, and material requisitions directly from mobile devices. Back-office teams review and approve expenses against allocated project budgets in real time. Automated financial rollups give project leaders and stakeholders instant clarity over site cashflow and procurement statuses.",
+    outcome:
+      "Eliminated fragmented communication and manual reconciliation between site engineers and finance. Provided full transparency over project expenditures and procurement timelines, allowing leadership to make data-backed decisions and maintain tight budget control across all active sites.",
+    media: [
+      {
+        url: "/hero/automation-card.png",
+        fileId: "m-1",
+        type: "image",
+      },
+    ],
+    featured: true,
+    order: 1,
+  },
+};
+
 export async function getProjectBySlug(
   slug: string
 ): Promise<ActionResponse<IProject>> {
   try {
     await dbConnect();
     const project = await Project.findOne({ slug }).lean<IProject>();
-    if (!project) throw new NotFoundError("Project");
+    if (!project) {
+      if (CANONICAL_PROJECTS[slug]) {
+        return {
+          success: true,
+          data: CANONICAL_PROJECTS[slug] as IProject,
+        };
+      }
+      throw new NotFoundError("Project");
+    }
     return { success: true, data: JSON.parse(JSON.stringify(project)) };
   } catch (error) {
+    if (CANONICAL_PROJECTS[slug]) {
+      return {
+        success: true,
+        data: CANONICAL_PROJECTS[slug] as IProject,
+      };
+    }
     return handleError(error) as ErrorResponse;
   }
 }

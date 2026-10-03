@@ -1,4 +1,46 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "About KreatenVibe — Engineering Custom Business Software",
+  description:
+    "Learn about KreatenVibe's philosophy and approach: building purpose-driven software, custom CRMs, and operational platforms tailored to your business.",
+  alternates: {
+    canonical: "https://kreatenvibe.com/about",
+  },
+  openGraph: {
+    title: "About KreatenVibe — Engineering Custom Business Software",
+    description:
+      "Learn about KreatenVibe's philosophy and approach: building purpose-driven software, custom CRMs, and operational platforms tailored to your business.",
+    url: "https://kreatenvibe.com/about",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About KreatenVibe — Engineering Custom Business Software",
+    description:
+      "Learn about KreatenVibe's philosophy and approach: building purpose-driven software, custom CRMs, and operational platforms tailored to your business.",
+  },
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: "https://kreatenvibe.com",
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "About",
+      item: "https://kreatenvibe.com/about",
+    },
+  ],
+};
 
 const approachPoints = [
   {
@@ -24,6 +66,12 @@ const approachPoints = [
 export default function AboutPage() {
   return (
     <main className="bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbSchema),
+        }}
+      />
       {/* Hero */}
       <section className="mx-auto max-w-7xl px-6 pb-24 pt-20 lg:px-8 lg:pb-32 lg:pt-32">
         <div className="max-w-5xl">
