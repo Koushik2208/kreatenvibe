@@ -28,7 +28,7 @@ export function CaseStudy({ project }: { project: IProject }) {
   return (
     <>
       <Section size="default" spacing="none" className="pt-[4.5rem] pb-14">
-        <TextLink href="/#work" tone="back">
+        <TextLink href="/work" tone="back">
           Back to work
         </TextLink>
         <Eyebrow className="mb-5 mt-7">Case study, {project.title}</Eyebrow>

@@ -9,7 +9,6 @@ const nextConfig: NextConfig = {
       // Pages removed in the minimal redesign
       { source: "/services", destination: "/", permanent: true },
       { source: "/contact", destination: "/#contact", permanent: true },
-      { source: "/work", destination: "/#work", permanent: true },
       // Slugs normalised to client names
       {
         source: "/work/mylaru-infra-construction-company-website-with-admin-dashboard",

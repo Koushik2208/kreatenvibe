@@ -6,7 +6,7 @@ export const HOME = {
     title: "Your business deserves a home online",
     lead: "Websites, apps, and dashboards built around how *your* business actually works, not a template forced to fit.",
     primary: { label: "Start your project", href: "/#contact" },
-    secondary: { label: "See the work", href: "/#work" },
+    secondary: { label: "See the work", href: "/work" },
   },
   why: {
     eyebrow: "Why Kreatenvibe",

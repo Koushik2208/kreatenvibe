@@ -28,7 +28,7 @@ export const SOCIAL_LINKS = [
 ] as const;
 
 export const NAV_LINKS = [
-  { label: "Work", href: "/#work" },
+  { label: "Work", href: "/work" },
   { label: "About", href: "/about" },
   { label: "Lab", href: "/lab" },
   { label: "Contact", href: "/#contact" },

@@ -9,6 +9,7 @@ type DynamicEntry = { slug: string; updatedAt: Date };
 
 const STATIC_ROUTES: { path: string; changeFrequency: ChangeFrequency; priority: number }[] = [
   { path: "", changeFrequency: "weekly", priority: 1.0 },
+  { path: "/work", changeFrequency: "weekly", priority: 0.9 },
   { path: "/about", changeFrequency: "monthly", priority: 0.7 },
   { path: "/lab", changeFrequency: "weekly", priority: 0.8 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },

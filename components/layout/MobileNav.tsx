@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { NAV_LINKS, PRIMARY_CTA } from "@/config/site";
+import { PRIMARY_CTA } from "@/config/site";
+import { NavLinks } from "./NavLinks";
 import { buttonClasses } from "@/components/ui/Button";
 
 export function MobileNav() {
@@ -25,11 +26,7 @@ export function MobileNav() {
       {open && (
         <div className="absolute inset-x-0 top-full z-40 border-y border-line bg-white px-6 py-6 shadow-sm">
           <nav className="flex flex-col gap-5 text-lg font-medium">
-            {NAV_LINKS.map((l) => (
-              <Link key={l.label} href={l.href} onClick={close}>
-                {l.label}
-              </Link>
-            ))}
+            <NavLinks onNavigate={close} className="w-fit" />
             <Link
               href={PRIMARY_CTA.href}
               onClick={close}
