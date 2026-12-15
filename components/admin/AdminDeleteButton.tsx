@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Trash } from "@phosphor-icons/react";
 
 export default function AdminDeleteButton({
   action,
@@ -34,12 +33,11 @@ export default function AdminDeleteButton({
         type="button"
         onClick={handleDelete}
         disabled={isPending}
-        className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1.5 font-sans text-xs font-semibold text-foreground transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
+        className="text-sm font-semibold text-subtle transition-colors hover:text-accent disabled:opacity-50"
       >
-        <Trash size={14} />
         {isPending ? "Deleting…" : "Delete"}
       </button>
-      {error && <span className="font-sans text-xs text-accent">{error}</span>}
+      {error && <span className="text-xs text-accent">{error}</span>}
     </span>
   );
 }

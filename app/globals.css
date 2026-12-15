@@ -1,34 +1,85 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #0a0a0a;
+/*
+ * THEME — single source of truth for the visual language.
+ * Change a value here and every page, section and admin screen follows.
+ * Components must use these tokens (bg-ink, text-muted, text-h2 …), never raw hex.
+ */
 
-  --primary: #0a0a0a;
-  --accent: #e53935;
-  --muted: #6b6b6b;
-}
-
-@theme inline {
+@theme {
   /* Colors */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: #ffffff;
+  --color-foreground: #141414;
+  --color-ink: #141414;
+  --color-primary: #141414;
+  --color-ink-2: #232323;
+  --color-accent: #d92d20;
+  --color-accent-strong: #b42318;
+  --color-body: #52525b;
+  --color-muted: #71717a;
+  --color-subtle: #a1a1aa;
+  --color-surface: #fafafa;
+  --color-surface-2: #f4f4f5;
+  --color-line: #ececec;
+  --color-line-dark: #2a2a2a;
+  --color-admin-bg: #f6f6f7;
+  --color-success: #15803d;
+  --color-success-bg: #dcfce7;
+  --color-warning: #a16207;
+  --color-warning-bg: #fef9c3;
 
-  --color-primary: var(--primary);
-  --color-accent: var(--accent);
-  --color-muted: var(--muted);
-
-  /* Typography */
-  --font-sans: var(--font-manrope);
-  --font-heading: var(--font-bricolage);
+  /* Fonts (variables are set on <html> in app/layout.tsx) */
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
+  --font-heading: var(--font-josefin), sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
+
+  /* Type scale (fluid) */
+  --text-display: clamp(2.75rem, 7vw, 5.375rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.03em;
+  --text-h1: clamp(2.5rem, 6vw, 4.625rem);
+  --text-h1--line-height: 1.04;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h1-sm: clamp(2.125rem, 5.4vw, 4.125rem);
+  --text-h1-sm--line-height: 1.05;
+  --text-h1-sm--letter-spacing: -0.03em;
+  --text-h2: clamp(1.75rem, 3.4vw, 2.5rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: 1.1875rem;
+  --text-h3--line-height: 1.3;
+  --text-lead: clamp(1.0625rem, 1.6vw, 1.3125rem);
+  --text-lead--line-height: 1.55;
+  --text-quote: clamp(1.375rem, 2.6vw, 1.875rem);
+  --text-quote--line-height: 1.4;
+
+  /* Radii */
+  --radius-card: 0.875rem;
+  --radius-panel: 1rem;
+  --radius-field: 0.5625rem;
+
+  /* Layout widths */
+  --container-wide: 75rem;
+  --container-default: 62.5rem;
+  --container-narrow: 47.5rem;
+  --container-prose: 45rem;
+}
+
+/* Legacy aliases — used by the Tiptap editor and AssetSelector. */
+:root {
+  --background: var(--color-background);
+  --foreground: var(--color-foreground);
+  --accent: var(--color-accent);
+  --muted: var(--color-muted);
+  --primary: var(--color-primary);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-manrope), sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -37,344 +88,122 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-bricolage), sans-serif;
+  font-family: var(--font-heading);
 }
 
-/* ---------------------------------------------------------------- */
-/* Showcase stack — rotating card trio used in "What We Build"      */
-/* Adapted from an Uiverse.io concept (by ilkhoeri) to the site's    */
-/* ink / accent / stone palette.                                     */
-/* ---------------------------------------------------------------- */
-
-.stack-wrap {
-  position: relative;
-  overflow: hidden;
-  width: var(--w-wrap-stack);
-  height: calc(var(--h-stack) - 20px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  --w-stack: clamp(130px, 34vw, 240px);
-  --h-stack: calc(var(--w-stack) * 1.2833);
-  --rotate-stack: 11deg;
-  --insetX-stack: calc(var(--w-stack) * 0.175);
-  --t-stack: calc(var(--insetX-stack) * 1.25);
-  --w-wrap-stack: calc(var(--w-stack) + calc(calc(var(--w-stack) / 2) * 2));
-}
-
-.stack-card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  overflow: hidden;
-  animation: stack-rotating 10s cubic-bezier(0.75, 0, 0, 1.01) infinite 0s;
-  border-radius: var(--round);
-  background: var(--bg);
-  width: var(--w-stack);
-  height: var(--h-stack);
-  box-shadow: 0 20px 40px -18px rgb(10 10 10 / 0.35);
-  z-index: var(--z1);
-  top: var(--t1);
-  left: var(--l1);
-  right: var(--r1);
-  transform: var(--trans1);
-  --pd: 4px;
-  --round: 24px;
-  --x1: var(--insetX-stack);
-  --x2: calc(var(--w-wrap-stack) - calc(var(--w-stack) + var(--insetX-stack)));
-  --to-left: rotate(calc(var(--rotate-stack) * -1));
-  --to-center: calc(var(--w-stack) / 2);
-  --to-right: rotate(calc(var(--rotate-stack) * 1));
-}
-
-.stack-card.is-ink {
-  --bg: radial-gradient(circle, #3c3c3c 0%, #171717 45%, #000000 100%);
-  --delay: 4.3s;
-  --z1: 2;
-  --t1: 0;
-  --l1: var(--to-center);
-  --r1: var(--to-center);
-  --trans1: rotate(calc(var(--rotate-stack) * 0));
-  --z2: 0;
-  --t2: var(--t-stack);
-  --l2: var(--x1);
-  --r2: var(--x2);
-  --trans2: var(--to-left);
-  --z3: 0;
-  --t3: var(--t-stack);
-  --l3: var(--x2);
-  --r3: var(--x1);
-  --trans3: var(--to-right);
-}
-.stack-card.is-accent {
-  --bg: radial-gradient(circle, #ff7a70 0%, #e53935 45%, #7a1512 100%);
-  --delay: 7.3s;
-  --z1: 0;
-  --t1: var(--t-stack);
-  --l1: var(--x2);
-  --r1: var(--x1);
-  --trans1: var(--to-right);
-  --z2: 2;
-  --t2: 0;
-  --l2: var(--to-center);
-  --r2: var(--to-center);
-  --trans2: rotate(calc(var(--rotate-stack) * 0));
-  --z3: 0;
-  --t3: var(--t-stack);
-  --l3: var(--x1);
-  --r3: var(--x2);
-  --trans3: var(--to-left);
-}
-.stack-card.is-stone {
-  --bg: radial-gradient(circle, #b9b3a4 0%, #7c766a 45%, #423e37 100%);
-  --delay: 10.3s;
-  --z1: 0;
-  --t1: var(--t-stack);
-  --l1: var(--x1);
-  --r1: var(--x2);
-  --trans1: var(--to-left);
-  --z2: 0;
-  --t2: var(--t-stack);
-  --l2: var(--x2);
-  --r2: var(--x1);
-  --trans2: var(--to-right);
-  --z3: 2;
-  --t3: 0;
-  --l3: var(--to-center);
-  --r3: var(--to-center);
-  --trans3: rotate(calc(var(--rotate-stack) * 0));
-}
-
-@keyframes stack-rotating {
-  0%,
-  99.99% {
-    z-index: var(--z1);
-    top: var(--t1);
-    left: var(--l1);
-    right: var(--r1);
-    transform: var(--trans1);
-  }
-  33.33% {
-    z-index: var(--z2);
-    top: var(--t2);
-    left: var(--l2);
-    right: var(--r2);
-    transform: var(--trans2);
-  }
-  66.66% {
-    z-index: var(--z3);
-    top: var(--t3);
-    left: var(--l3);
-    right: var(--r3);
-    transform: var(--trans3);
-  }
-}
-
-.stack-content {
-  position: relative;
-  width: calc(100% - calc(var(--pd) * 2));
-  height: calc(100% - calc(var(--pd) * 2));
-  border-radius: calc(var(--round) - var(--pd));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.stack-content > svg {
-  width: calc(var(--w-stack) * 0.24);
-  height: calc(var(--w-stack) * 0.24);
-  color: #ffffff;
-  opacity: 1;
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.25));
-}
-
-.stack-label {
-  position: absolute;
-  inset: auto 0 40px 0;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.85);
-}
-
-.stack-lines {
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 4;
-}
-.stack-lines::after {
-  content: "";
-  width: 100%;
-  height: 0px;
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  --mask-bg: var(--background);
-  background: var(--mask-bg);
-  mask-image: radial-gradient(
-    50% 180px at top,
-    transparent 20%,
-    var(--mask-bg)
-  );
-}
-
-.stack-line {
-  position: absolute;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.stack-line::before,
-.stack-line::after {
-  content: "";
-  position: absolute;
-  inset: auto;
-  background: linear-gradient(
-    to right,
-    #0000,
-    var(--gradient-line, #0000),
-    #0000
-  );
-  filter: var(--blur-line);
-  width: var(--w-line);
-  height: var(--h-line);
-}
-.stack-line:nth-child(1)::before {
-  --blur-line: blur(5px);
-  --w-line: 100%;
-  --h-line: 4px;
-  --gradient-line: var(--accent);
-  opacity: 0.55;
-}
-.stack-line:nth-child(1)::after {
-  --w-line: 100%;
-  --h-line: 1px;
-  --gradient-line: var(--accent);
-  opacity: 0.4;
-}
-.stack-line:nth-child(2)::before {
-  --blur-line: blur(5px);
-  --w-line: 46%;
-  --h-line: 4px;
-  --gradient-line: var(--primary);
-  opacity: 0.3;
-}
-.stack-line:nth-child(2)::after {
-  --w-line: 46%;
-  --h-line: 1px;
-  --gradient-line: var(--primary);
-  opacity: 0.25;
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stack-card,
-  .stack-content > svg {
-    animation: none;
+  html {
+    scroll-behavior: auto;
   }
 }
 
 /* ---------------------------------------------------------------- */
-/* Build tile — hover-fill service tiles used in "What We Build"    */
-/* Adapted from an Uiverse.io concept (by SouravBandyopadhyay) to    */
-/* the site's ink / accent / stone palette.                          */
+/* Reusable component classes                                        */
 /* ---------------------------------------------------------------- */
 
-.build-tile {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid rgb(10 10 10 / 0.1);
-  transition: border-color 0.5s ease;
+.kv-field {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-field);
+  padding: 0.7rem 0.9rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  color: var(--color-foreground);
+  outline: none;
+  transition: border-color 0.15s ease;
 }
-
-.build-tile::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: -22px;
-  right: -22px;
-  width: 44px;
-  height: 44px;
-  border-radius: 44px;
-  background: radial-gradient(circle, #3c3c3c 0%, #171717 45%, #000000 100%);
-  transform: scale(1);
-  transform-origin: 50% 50%;
-  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+.kv-field:focus {
+  border-color: var(--color-accent);
 }
-
-.build-tile:hover {
-  border-color: transparent;
-}
-
-.build-tile:hover::before {
-  transform: scale(30);
-}
-
-.build-tile-title,
-.build-tile-desc {
-  transition: color 0.4s ease;
-}
-
-.build-tile:hover .build-tile-title {
-  color: #ffffff;
-}
-
-.build-tile:hover .build-tile-desc {
-  color: rgb(255 255 255 / 0.7);
-}
-
-.build-tile-arrow {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  display: flex;
-  height: 22px;
-  width: 22px;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  opacity: 0;
-  transform: translate(-4px, 4px);
-  transition:
-    opacity 0.3s ease 0.1s,
-    transform 0.3s ease 0.1s;
-}
-
-.build-tile:hover .build-tile-arrow {
-  opacity: 1;
-  transform: translate(0, 0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .build-tile::before,
-  .build-tile-arrow {
-    transition: none;
-  }
-}
-
-/* ---------------------------------------------------------------- */
-/* Project media carousel                                            */
-/* ---------------------------------------------------------------- */
 
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
-
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
 /* ---------------------------------------------------------------- */
-/* Tiptap editor content styles                                     */
+/* Prose — Lab article body + legal pages                            */
+/* ---------------------------------------------------------------- */
+
+.kv-prose p {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: #3f3f46;
+  margin: 0 0 1.375rem;
+}
+.kv-prose h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.375rem, 2.6vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-foreground);
+  margin: 2.5rem 0 0.875rem;
+}
+.kv-prose h3 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+  margin: 2rem 0 0.75rem;
+}
+.kv-prose ul {
+  list-style: disc;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: #3f3f46;
+  margin: 0 0 1.375rem;
+  padding-left: 1.375rem;
+}
+.kv-prose ol {
+  list-style: decimal;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: #3f3f46;
+  margin: 0 0 1.375rem;
+  padding-left: 1.375rem;
+}
+.kv-prose a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+.kv-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+  margin: 1.5rem 0;
+}
+.kv-prose blockquote {
+  border-left: 3px solid var(--color-accent);
+  padding: 0.25rem 0 0.25rem 1.375rem;
+  margin: 0.5rem 0 1.875rem;
+}
+.kv-prose blockquote p {
+  font-family: var(--font-heading);
+  font-size: clamp(1.1875rem, 2.2vw, 1.5rem);
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--color-foreground);
+  margin: 0;
+}
+.kv-prose code {
+  background: var(--color-surface-2);
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-size: 0.9em;
+  font-family: var(--font-mono);
+}
+
+/* ---------------------------------------------------------------- */
+/* Tiptap editor content styles                                      */
 /* ---------------------------------------------------------------- */
 
 [data-tiptap-editor] {
@@ -388,22 +217,22 @@ h6 {
   font-family: var(--font-heading), sans-serif;
   font-size: 28px;
   margin: 32px 0 12px;
-  color: var(--foreground);
+  color: var(--color-foreground);
 }
 [data-tiptap-editor] h3 {
   font-family: var(--font-heading), sans-serif;
   font-size: 22px;
   margin: 24px 0 10px;
-  color: var(--foreground);
+  color: var(--color-foreground);
 }
 [data-tiptap-editor] a {
-  color: var(--accent);
+  color: var(--color-accent);
   text-decoration: underline;
 }
 [data-tiptap-editor] pre {
-  background: var(--foreground);
+  background: var(--color-foreground);
   border: none;
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--color-accent);
   border-radius: 6px;
   padding: 20px 24px;
   margin: 24px 0;
@@ -418,24 +247,23 @@ h6 {
   padding: 0;
   font-size: 0.8em;
   font-family: var(--font-mono), monospace;
-  color: color-mix(in srgb, var(--background) 90%, var(--muted));
+  color: color-mix(in srgb, var(--color-background) 90%, var(--color-muted));
   line-height: 1.7;
   white-space: pre;
 }
 [data-tiptap-editor] code {
-  background: color-mix(in srgb, var(--muted) 15%, var(--background));
-  border: 1px solid color-mix(in srgb, var(--muted) 40%, var(--background));
+  background: color-mix(in srgb, var(--color-muted) 15%, var(--color-background));
+  border: 1px solid color-mix(in srgb, var(--color-muted) 40%, var(--color-background));
   border-radius: 3px;
   padding: 2px 6px;
   font-size: 0.875em;
   font-family: var(--font-mono), monospace;
-  color: var(--foreground);
+  color: var(--color-foreground);
 }
 [data-tiptap-editor] blockquote {
-  border-left: 3px solid color-mix(in srgb, var(--muted) 40%, var(--background));
+  border-left: 3px solid var(--color-accent);
   padding-left: 16px;
-  color: var(--muted);
-  font-style: italic;
+  color: var(--color-foreground);
   margin: 24px 0;
 }
 [data-tiptap-editor] ul {
@@ -454,4 +282,3 @@ h6 {
   border-radius: 4px;
   margin: 16px 0;
 }
-

@@ -1,60 +1,90 @@
-import { Schema, model, models, Document, Types } from "mongoose";
+import { Schema, model, models, Types } from "mongoose";
+
+export type ContentStatus = "draft" | "published";
+
+export interface IMedia {
+  url: string;
+  fileId: string;
+  type: "image" | "video";
+  alt?: string;
+}
 
 export interface IProject {
   _id?: Types.ObjectId;
+  /** Client / project name, e.g. "Mylaru Infra". */
   title: string;
   slug: string;
-  label: string;
+  /** Short tag shown in admin, e.g. "Construction". */
+  category: string;
+  industry: string;
+  location?: string;
+  /** Card blurb on home. */
+  summary: string;
+  /** Card highlight; supports *accent* emphasis, e.g. "Over *100* app installs". */
+  metric?: string;
+  /** Case-study H1; supports *accent* emphasis. */
+  headline: string;
+  intro: string;
+  highlights?: { title: string; body: string }[];
   challenge: string;
-  whatWeBuilt: string;
-  howItWorks: string;
-  outcome: string;
+  solution: string;
+  solutionPoints?: string[];
+  result: string;
+  testimonial?: { quote: string; author: string; role?: string };
+  /** First item is the cover. */
+  media?: IMedia[];
   liveUrl?: string;
-  // Optional: .lean() reads skip schema defaults, so documents saved before
-  // this field existed come back without it.
-  media?: {
-    url: string;
-    fileId: string;
-    type: "image" | "video";
-  }[];
+  status: ContentStatus;
   featured: boolean;
   order: number;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
-export interface IProjectDoc extends Omit<IProject, "_id">, Document {}
+const MediaSchema = new Schema<IMedia>(
+  {
+    url: { type: String, required: true },
+    fileId: { type: String, required: true },
+    type: { type: String, enum: ["image", "video"], required: true },
+    alt: { type: String },
+  },
+  { _id: false }
+);
 
 const ProjectSchema = new Schema<IProject>(
   {
     title: { type: String, required: true },
     slug: { type: String, required: true, unique: true },
-    label: { type: String, required: true },
-    challenge: { type: String, required: true },
-    whatWeBuilt: { type: String, required: true },
-    howItWorks: { type: String, required: true },
-    outcome: { type: String, required: true },
-    liveUrl: { type: String },
-    media: {
-      type: [
-        {
-          url: { type: String, required: true },
-          fileId: { type: String, required: true },
-          type: { type: String, enum: ["image", "video"], required: true },
-        },
-      ],
+    category: { type: String, required: true },
+    industry: { type: String, required: true },
+    location: { type: String },
+    summary: { type: String, required: true },
+    metric: { type: String },
+    headline: { type: String, required: true },
+    intro: { type: String, required: true },
+    highlights: {
+      type: [new Schema({ title: String, body: String }, { _id: false })],
       default: [],
     },
+    challenge: { type: String, required: true },
+    solution: { type: String, required: true },
+    solutionPoints: { type: [String], default: [] },
+    result: { type: String, required: true },
+    testimonial: {
+      quote: { type: String },
+      author: { type: String },
+      role: { type: String },
+    },
+    media: { type: [MediaSchema], default: [] },
+    liveUrl: { type: String },
+    status: { type: String, enum: ["draft", "published"], default: "draft" },
     featured: { type: Boolean, default: false },
     order: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
 
-// Indexes
-ProjectSchema.index({ slug: 1 }, { unique: true });
-ProjectSchema.index({ featured: 1 });
-ProjectSchema.index({ order: 1 });
+ProjectSchema.index({ status: 1, featured: 1, order: 1 });
 
 const Project = models?.Project || model<IProject>("Project", ProjectSchema);
 export default Project;

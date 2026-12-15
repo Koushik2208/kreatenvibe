@@ -1,194 +1,49 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PageHero } from "@/components/sections/PageHero";
+import { Section } from "@/components/ui/Section";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+import { Heading } from "@/components/ui/Heading";
+import { FeatureGrid } from "@/components/ui/FeatureGrid";
+import { MediaFrame } from "@/components/ui/MediaFrame";
+import { ABOUT } from "@/content/about";
 
 export const metadata: Metadata = {
-  title: "About KreatenVibe — Engineering Custom Business Software",
-  description:
-    "Learn about KreatenVibe's philosophy and approach: building purpose-driven software, custom CRMs, and operational platforms tailored to your business.",
-  alternates: {
-    canonical: "https://kreatenvibe.com/about",
-  },
-  openGraph: {
-    title: "About KreatenVibe — Engineering Custom Business Software",
-    description:
-      "Learn about KreatenVibe's philosophy and approach: building purpose-driven software, custom CRMs, and operational platforms tailored to your business.",
-    url: "https://kreatenvibe.com/about",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "About KreatenVibe — Engineering Custom Business Software",
-    description:
-      "Learn about KreatenVibe's philosophy and approach: building purpose-driven software, custom CRMs, and operational platforms tailored to your business.",
-  },
+  title: "About",
+  description: ABOUT.hero.lead,
+  alternates: { canonical: "/about" },
 };
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://kreatenvibe.com",
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "About",
-      item: "https://kreatenvibe.com/about",
-    },
-  ],
-};
-
-const approachPoints = [
-  {
-    number: "01",
-    title: "Understand first.",
-    description:
-      "We believe good software starts with listening. Clear requirements, transparent delivery, regular communication, and feedback throughout development help turn complex business needs into systems people can actually use.",
-  },
-  {
-    number: "02",
-    title: "Build with purpose.",
-    description:
-      "We are not interested in building software simply because it can be built. The goal is to make your business easier to run, more organized, and better prepared to grow.",
-  },
-  {
-    number: "03",
-    title: "Support for the long term.",
-    description:
-      "We work closely with businesses to understand how they operate, identify where technology can simplify the work, and build solutions around their actual workflow.",
-  },
-];
 
 export default function AboutPage() {
+  const { hero, story, values } = ABOUT;
   return (
-    <main className="bg-background text-foreground">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
-      />
-      {/* Hero */}
-      <section className="mx-auto max-w-7xl px-6 pb-24 pt-20 lg:px-8 lg:pb-32 lg:pt-32">
-        <div className="max-w-5xl">
-          <p className="font-sans text-sm font-semibold uppercase tracking-[0.18em] text-accent">
-            About KreatenVibe
-          </p>
+    <>
+      <PageHero {...hero} />
 
-          <h1 className="mt-6 font-heading text-5xl font-bold leading-[0.95] tracking-tight sm:text-6xl lg:text-8xl">
-            Technology should make business simpler, not more complicated.
-          </h1>
-        </div>
-      </section>
-
-      {/* Story */}
-      <section className="bg-primary text-white">
-        <div className="mx-auto max-w-7xl px-6 py-24 lg:px-8 lg:py-32">
-          <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-24">
-            {/* Section heading */}
-            <div>
-              <p className="font-sans text-sm font-semibold uppercase tracking-[0.18em] text-accent">
-                About
-              </p>
-
-              <h2 className="mt-5 font-heading text-4xl font-bold leading-tight sm:text-5xl">
-                Building useful things, solving real problems.
-              </h2>
-            </div>
-
-            {/* Copy */}
-            <div className="space-y-8 font-sans text-lg leading-8 text-white/70">
-              <p>
-                KreatenVibe exists to help growing businesses build better
-                digital systems without forcing them into one-size-fits-all
-                software.
-              </p>
-
-              <p>
-                The name comes from K—Koushik—and the idea of creating with a
-                vibe: building useful things, solving real problems, and
-                turning ideas into working software.
-              </p>
-
-              <p>
-                We work closely with businesses to understand how they
-                operate, identify where technology can simplify the work, and
-                build solutions around their actual workflow.
-              </p>
-
-              <p>
-                That may mean a CRM, a customer portal, an internal dashboard,
-                a billing system, a web application, a business website, or a
-                connected set of tools and automations.
-              </p>
-
-              <p className="font-heading text-2xl font-semibold leading-tight text-white sm:text-3xl">
-                The technology is important, but the business problem comes
-                first.
-              </p>
+      <Section spacing="none" className="pt-10 pb-22">
+        <div className="grid items-center gap-14 md:grid-cols-2">
+          <MediaFrame
+            media={story.portrait ? { url: story.portrait } : null}
+            alt={story.portraitAlt}
+            ratio="4/3"
+            placeholder="Your photo"
+          />
+          <div>
+            <Heading size="h2" className="mb-4.5 !text-[clamp(1.5rem,3vw,2.125rem)]">
+              {story.title}
+            </Heading>
+            <div className="space-y-4 text-base leading-[1.65] text-body">
+              {story.paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
             </div>
           </div>
         </div>
-      </section>
+      </Section>
 
-      {/* Approach */}
-      <section className="mx-auto max-w-7xl px-6 py-24 lg:px-8 lg:py-32">
-        <div className="max-w-4xl">
-          <p className="font-sans text-sm font-semibold uppercase tracking-[0.18em] text-accent">
-            Our Approach
-          </p>
-
-          <h2 className="mt-6 font-heading text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
-            Understand first. Build with purpose. Support for the long term.
-          </h2>
-        </div>
-
-        <div className="mt-16 grid gap-14 lg:grid-cols-3 lg:gap-16">
-          {approachPoints.map((point) => (
-            <article key={point.number}>
-              <span className="font-heading text-5xl font-bold text-accent">
-                {point.number}
-              </span>
-
-              <h3 className="mt-6 font-heading text-2xl font-semibold">
-                {point.title}
-              </h3>
-
-              <p className="mt-4 font-sans leading-7 text-muted">
-                {point.description}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="bg-[#f4f4f2]">
-        <div className="mx-auto max-w-7xl px-6 py-24 lg:px-8 lg:py-32">
-          <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-sans text-sm font-semibold uppercase tracking-[0.18em] text-accent">
-                Let&apos;s Build
-              </p>
-
-              <h2 className="mt-4 font-heading text-4xl font-bold leading-tight sm:text-5xl">
-                Ready to build something useful?
-              </h2>
-            </div>
-
-            <Link
-              href="/contact"
-              className="inline-flex w-fit shrink-0 rounded-full bg-accent px-7 py-3.5 font-sans text-sm font-semibold text-white"
-            >
-              Start Your Project
-            </Link>
-          </div>
-        </div>
-      </section>
-    </main>
+      <Section tone="muted" spacing="lg">
+        <Eyebrow className="mb-10">{values.eyebrow}</Eyebrow>
+        <FeatureGrid items={values.items} columns={3} />
+      </Section>
+    </>
   );
 }

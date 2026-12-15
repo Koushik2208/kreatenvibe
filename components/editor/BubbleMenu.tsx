@@ -5,18 +5,18 @@ import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
 import { BubbleMenu as TiptapBubbleMenu } from "@tiptap/react/menus";
 import {
-  Bold,
-  Italic,
-  Underline as UnderlineIcon,
-  Strikethrough,
-  Code,
-  Highlighter,
-  Link2,
-  Unlink,
-  List,
-  ListOrdered,
-  Quote,
-} from "lucide-react";
+  TextB as Bold,
+  TextItalic as Italic,
+  TextUnderline as UnderlineIcon,
+  TextStrikethrough as Strikethrough,
+  Code as Code,
+  HighlighterCircle as Highlighter,
+  ListBullets as List,
+  ListNumbers as ListOrdered,
+  Quotes as Quote,
+  LinkSimple as Link2,
+  LinkBreak as Unlink,
+} from "@phosphor-icons/react";
 
 interface EditorBubbleMenuProps {
   editor: Editor;

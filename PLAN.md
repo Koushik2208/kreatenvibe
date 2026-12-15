@@ -158,3 +158,17 @@ Status: all values filled in `.env.local` (gitignored).
 - [ ] Email notifications on new Lead
 - [ ] Vercel deployment + Cloudflare DNS cutover to point the existing domain at Vercel
 - [ ] Remove unused `@opennextjs/cloudflare` / `wrangler` devDependencies once Vercel migration is confirmed
+
+---
+
+## Minimal redesign (branch `redesign/minimal`, 2026-12-15)
+
+Rebuilt the public site and admin from the `Kreatenvibe — Landing Page.html` design export (kept local and untracked via `.git/info/exclude`).
+
+- **Theme**: all colors, type scale, radii and widths are tokens in `app/globals.css` (`@theme`); fonts are the local Josefin Sans + Montserrat TTFs. Components never use raw hex.
+- **Single sources of truth**: `config/site.ts` (URLs, email, nav, socials, post categories), `content/*.ts` (marketing copy), `lib/validations/*` (Zod schemas that also define the action param types).
+- **Primitives**: `components/ui/*` (Container, Section, Heading, Button, FeatureGrid, MediaFrame, …) and `components/admin/ui/*` (DataTable, fields, ListEditor, …). Pages are compositions of these.
+- **Data model**: `Project` is now client/case-study shaped (`category`, `industry`, `location`, `summary`, `metric`, `headline`, `intro`, `highlights`, `challenge`, `solution`, `solutionPoints`, `result`, `testimonial`, `media[].alt`, `status`). `BlogPost` gained `category` and `status` (replacing `published`; `tags` dropped). `Lead` model, actions and admin page removed; CTAs are `mailto:` links. Slugs are only changed when edited explicitly.
+- **Routes**: `/blog*` → `/lab*`, `/admin/work` → `/admin/projects`; `/services`, `/contact`, `/work` removed (permanent redirects in `next.config.ts`). Only `status: published` content is public and in the sitemap.
+- **Migration**: `scripts/migrate-redesign.mjs` (dry-run by default; `--apply` is additive and backs up first; `--cleanup` removes legacy fields after deploy). `--apply` was run on 2026-12-15: Mylaru, Ohrange and HK Designs are published (Ohrange and Mylaru featured), Pulse CRM and Utsav are drafts. **`--cleanup` has not been run yet.**
+- **Removed**: GSAP, Lenis, lucide-react (editor icons moved to Phosphor), the old home sections, the fabricated `CANONICAL_PROJECTS` fallback.

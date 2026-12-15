@@ -304,9 +304,16 @@ export default function AssetSelector({
             visibleFiles.map(({ file, kind }) => {
               const isSelected = selected.has(file.id);
               return (
-                <button
+                <div
                   key={file.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      e.currentTarget.click();
+                    }
+                  }}
                   onClick={() => {
                     if (multiple) {
                       setSelected((prev) => {
@@ -320,14 +327,14 @@ export default function AssetSelector({
                     onSelect?.(file.url, file.id);
                     onClose();
                   }}
-                  className={`group relative border-[1.5px] rounded-md overflow-hidden text-left transition-colors flex flex-col h-full ${isSelected
+                  className={`group relative cursor-pointer border-[1.5px] rounded-md overflow-hidden text-left transition-colors flex flex-col h-full ${isSelected
                       ? "border-accent"
                       : "border-foreground/10 hover:border-accent"
                     }`}
                 >
                   {multiple && (
                     <span
-                      className={`absolute right-2 top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full border-2 ${isSelected
+                      className={`absolute left-2 top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full border-2 ${isSelected
                           ? "border-accent bg-accent text-white"
                           : "border-white bg-black/30 text-transparent"
                         }`}
@@ -368,7 +375,7 @@ export default function AssetSelector({
                   <div className="w-full font-sans text-[13px] text-muted px-2 py-1.5 truncate shrink-0 bg-background">
                     {file.name}
                   </div>
-                </button>
+                </div>
               );
             })
           )}
