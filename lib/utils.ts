@@ -39,3 +39,22 @@ export function getSafeImageUrl(url?: string | null): string {
   return url;
 }
 
+
+/** Strips Mongoose/ObjectId/Date instances into plain JSON for the client boundary. */
+export function toPlain<T>(value: unknown): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+/** Estimated reading time in whole minutes (min 1). */
+export function readingTime(text: string, wpm = 200): number {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / wpm));
+}
+
+/** "Aug 2026" style label used on Lab cards and posts. */
+export function formatMonthYear(date?: string | Date | null): string {
+  if (!date) return "";
+  return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(
+    new Date(date)
+  );
+}

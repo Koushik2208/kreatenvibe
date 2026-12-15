@@ -2,309 +2,240 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
-import { X, FilmSlate, CaretLeft, CaretRight } from "@phosphor-icons/react";
-import AssetSelector from "@/components/admin/AssetSelector";
+import MediaListField from "@/components/admin/MediaListField";
+import {
+  AdminPageHeader,
+  Field,
+  ListEditor,
+  Panel,
+  SelectInput,
+  TextArea,
+  TextInput,
+  adminButtonClasses,
+} from "@/components/admin/ui";
 import { createProject, updateProject } from "@/lib/actions/project.action";
-import type { IProject } from "@/database";
+import type { ContentStatus, IProject } from "@/database";
 
-type MediaItem = { url: string; fileId: string; type: "image" | "video" };
+type Form = {
+  title: string;
+  slug: string;
+  category: string;
+  industry: string;
+  location: string;
+  summary: string;
+  metric: string;
+  headline: string;
+  intro: string;
+  highlights: { title: string; body: string }[];
+  challenge: string;
+  solution: string;
+  solutionPoints: string[];
+  result: string;
+  testimonial: { quote: string; author: string; role: string };
+  media: NonNullable<IProject["media"]>;
+  liveUrl: string;
+  status: ContentStatus;
+  featured: boolean;
+  order: number;
+};
 
-const FIELD_CLASS =
-  "mt-2 w-full rounded-xl bg-[#f4f4f2] px-4 py-3 font-sans text-base text-foreground outline-none focus:bg-[#eeeeec]";
+const fromProject = (p?: IProject): Form => ({
+  title: p?.title ?? "",
+  slug: p?.slug ?? "",
+  category: p?.category ?? "",
+  industry: p?.industry ?? "",
+  location: p?.location ?? "",
+  summary: p?.summary ?? "",
+  metric: p?.metric ?? "",
+  headline: p?.headline ?? "",
+  intro: p?.intro ?? "",
+  highlights: p?.highlights ?? [],
+  challenge: p?.challenge ?? "",
+  solution: p?.solution ?? "",
+  solutionPoints: p?.solutionPoints ?? [],
+  result: p?.result ?? "",
+  testimonial: {
+    quote: p?.testimonial?.quote ?? "",
+    author: p?.testimonial?.author ?? "",
+    role: p?.testimonial?.role ?? "",
+  },
+  media: p?.media ?? [],
+  liveUrl: p?.liveUrl ?? "",
+  status: p?.status ?? "draft",
+  featured: p?.featured ?? false,
+  order: p?.order ?? 0,
+});
 
 export default function ProjectForm({ project }: { project?: IProject }) {
   const router = useRouter();
   const isEdit = !!project;
-
-  const [title, setTitle] = useState(project?.title ?? "");
-  const [label, setLabel] = useState(project?.label ?? "");
-  const [challenge, setChallenge] = useState(project?.challenge ?? "");
-  const [whatWeBuilt, setWhatWeBuilt] = useState(project?.whatWeBuilt ?? "");
-  const [howItWorks, setHowItWorks] = useState(project?.howItWorks ?? "");
-  const [outcome, setOutcome] = useState(project?.outcome ?? "");
-  const [liveUrl, setLiveUrl] = useState(project?.liveUrl ?? "");
-  const [featured, setFeatured] = useState(project?.featured ?? false);
-  const [order, setOrder] = useState(project?.order ?? 0);
-  const [media, setMedia] = useState<MediaItem[]>(project?.media ?? []);
-
-  const [assetSelectorOpen, setAssetSelectorOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [f, setF] = useState<Form>(() => fromProject(project));
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const set = <K extends keyof Form>(key: K, value: Form[K]) => setF((prev) => ({ ...prev, [key]: value }));
+  const text =
+    (key: keyof Form) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+      set(key, e.target.value as never);
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setIsSubmitting(true);
-
-    const params = {
-      title,
-      label,
-      challenge,
-      whatWeBuilt,
-      howItWorks,
-      outcome,
-      liveUrl: liveUrl || undefined,
-      featured,
-      order,
-      media,
-    };
-
+    setSaving(true);
+    const params = { ...f, slug: f.slug || undefined };
     const result = isEdit
       ? await updateProject({ id: String(project._id), ...params })
       : await createProject(params);
-
-    setIsSubmitting(false);
-
+    setSaving(false);
     if (!result.success) {
       setError(result.error?.message ?? "Something went wrong.");
       return;
     }
-
-    router.push("/admin/work");
+    router.push("/admin/projects");
     router.refresh();
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-3xl">
-      <div className="grid gap-6 sm:grid-cols-2">
-        <div>
-          <label className="font-sans text-sm font-semibold text-foreground">
-            Title
-          </label>
-          <input
-            type="text"
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className={FIELD_CLASS}
-            placeholder="Project title"
-          />
-        </div>
-        <div>
-          <label className="font-sans text-sm font-semibold text-foreground">
-            Label
-          </label>
-          <input
-            type="text"
-            required
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-            className={FIELD_CLASS}
-            placeholder="e.g. Product Experiment"
-          />
-        </div>
-      </div>
-
-      <div className="mt-6">
-        <label className="font-sans text-sm font-semibold text-foreground">
-          The challenge
-        </label>
-        <textarea
-          required
-          rows={3}
-          value={challenge}
-          onChange={(e) => setChallenge(e.target.value)}
-          className={`${FIELD_CLASS} resize-none`}
-        />
-      </div>
-
-      <div className="mt-6">
-        <label className="font-sans text-sm font-semibold text-foreground">
-          What we built
-        </label>
-        <textarea
-          required
-          rows={3}
-          value={whatWeBuilt}
-          onChange={(e) => setWhatWeBuilt(e.target.value)}
-          className={`${FIELD_CLASS} resize-none`}
-        />
-      </div>
-
-      <div className="mt-6">
-        <label className="font-sans text-sm font-semibold text-foreground">
-          How it works
-        </label>
-        <textarea
-          required
-          rows={3}
-          value={howItWorks}
-          onChange={(e) => setHowItWorks(e.target.value)}
-          className={`${FIELD_CLASS} resize-none`}
-        />
-      </div>
-
-      <div className="mt-6">
-        <label className="font-sans text-sm font-semibold text-foreground">
-          The outcome
-        </label>
-        <textarea
-          required
-          rows={3}
-          value={outcome}
-          onChange={(e) => setOutcome(e.target.value)}
-          className={`${FIELD_CLASS} resize-none`}
-        />
-      </div>
-
-      <div className="mt-6">
-        <label className="font-sans text-sm font-semibold text-foreground">
-          Media
-        </label>
-        <p className="mt-1 font-sans text-sm text-muted">
-          Add one or more images and videos. The first item is used as the
-          cover; drag order with the arrows below.
-        </p>
-
-        {media.length > 0 && (
-          <div className="mt-4 grid grid-cols-3 gap-4 sm:grid-cols-4">
-            {media.map((item, i) => (
-              <div
-                key={item.fileId}
-                className="relative aspect-square overflow-hidden rounded-lg bg-[#f4f4f2]"
-              >
-                {item.type === "video" ? (
-                  <div className="flex h-full w-full items-center justify-center">
-                    <FilmSlate size={28} className="text-muted" />
-                  </div>
-                ) : (
-                  <Image
-                    src={item.url}
-                    alt=""
-                    fill
-                    sizes="180px"
-                    className="object-cover"
-                    unoptimized
-                  />
-                )}
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setMedia((prev) => prev.filter((_, j) => j !== i))
-                  }
-                  className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
-                >
-                  <X size={12} />
-                </button>
-
-                <div className="absolute inset-x-1 bottom-1 flex items-center justify-between">
-                  <button
-                    type="button"
-                    disabled={i === 0}
-                    onClick={() =>
-                      setMedia((prev) => {
-                        const next = [...prev];
-                        [next[i - 1], next[i]] = [next[i], next[i - 1]];
-                        return next;
-                      })
-                    }
-                    className="flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white disabled:opacity-30"
-                  >
-                    <CaretLeft size={12} />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={i === media.length - 1}
-                    onClick={() =>
-                      setMedia((prev) => {
-                        const next = [...prev];
-                        [next[i + 1], next[i]] = [next[i], next[i + 1]];
-                        return next;
-                      })
-                    }
-                    className="flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white disabled:opacity-30"
-                  >
-                    <CaretRight size={12} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setAssetSelectorOpen(true)}
-          className="mt-4 rounded-full border border-foreground/15 px-4 py-2 font-sans text-sm font-semibold text-foreground transition-colors hover:border-accent hover:text-accent"
-        >
-          {media.length > 0 ? "Add more media" : "Choose media"}
-        </button>
-      </div>
-
-      <div className="mt-6 grid gap-6 sm:grid-cols-2">
-        <div>
-          <label className="font-sans text-sm font-semibold text-foreground">
-            Live URL
-          </label>
-          <input
-            type="url"
-            value={liveUrl}
-            onChange={(e) => setLiveUrl(e.target.value)}
-            className={FIELD_CLASS}
-            placeholder="https://…"
-          />
-        </div>
-        <div>
-          <label className="font-sans text-sm font-semibold text-foreground">
-            Sort order
-          </label>
-          <input
-            type="number"
-            value={order}
-            onChange={(e) => setOrder(Number(e.target.value))}
-            className={FIELD_CLASS}
-          />
-        </div>
-      </div>
-
-      <label className="mt-6 flex w-fit items-center gap-2.5">
-        <input
-          type="checkbox"
-          checked={featured}
-          onChange={(e) => setFeatured(e.target.checked)}
-          className="h-4 w-4 accent-accent"
-        />
-        <span className="font-sans text-sm font-semibold text-foreground">
-          Featured
-        </span>
-      </label>
-
-      {error && <p className="mt-6 font-sans text-sm text-accent">{error}</p>}
-
-      <div className="mt-10 flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="inline-flex rounded-full bg-primary px-7 py-3.5 font-sans text-sm font-semibold text-white disabled:opacity-50"
-        >
-          {isSubmitting ? "Saving…" : isEdit ? "Save changes" : "Create project"}
-        </button>
-        <button
-          type="button"
-          onClick={() => router.push("/admin/work")}
-          className="font-sans text-sm font-semibold text-muted hover:text-foreground"
-        >
-          Cancel
-        </button>
-      </div>
-
-      <AssetSelector
-        isOpen={assetSelectorOpen}
-        onClose={() => setAssetSelectorOpen(false)}
-        accept="all"
-        multiple
-        onSelectMultiple={(items) =>
-          setMedia((prev) => {
-            const existingIds = new Set(prev.map((item) => item.fileId));
-            return [
-              ...prev,
-              ...items.filter((item) => !existingIds.has(item.fileId)),
-            ];
-          })
+    <form onSubmit={submit} className="max-w-[820px] pb-16">
+      <AdminPageHeader
+        title={isEdit ? "Edit project" : "New project"}
+        back={{ href: "/admin/projects" }}
+        actions={
+          <button type="submit" disabled={saving} className={adminButtonClasses()}>
+            {saving ? "Saving…" : "Save project"}
+          </button>
         }
       />
+
+      <div className="space-y-6">
+        <Panel title="Basics" className="grid gap-5 sm:grid-cols-2">
+          <Field label="Title (client name)">
+            <TextInput required value={f.title} onChange={text("title")} placeholder="Mylaru Infra" />
+          </Field>
+          <Field label="URL slug" hint="Leave empty to generate from the title. Won't change when you rename.">
+            <TextInput value={f.slug} onChange={text("slug")} placeholder="mylaru-infra" />
+          </Field>
+          <Field label="Category" hint="Short tag shown in admin, e.g. Construction.">
+            <TextInput required value={f.category} onChange={text("category")} />
+          </Field>
+          <Field label="Industry">
+            <TextInput required value={f.industry} onChange={text("industry")} placeholder="Construction and design" />
+          </Field>
+          <Field label="Location">
+            <TextInput value={f.location} onChange={text("location")} placeholder="Andhra Pradesh" />
+          </Field>
+          <Field label="Live URL">
+            <TextInput type="url" value={f.liveUrl} onChange={text("liveUrl")} placeholder="https://…" />
+          </Field>
+          <Field label="Status">
+            <SelectInput
+              value={f.status}
+              onChange={text("status")}
+              options={[
+                { value: "draft", label: "Draft (hidden)" },
+                { value: "published", label: "Published" },
+              ]}
+            />
+          </Field>
+          <Field label="Sort order" hint="Lower numbers come first.">
+            <TextInput type="number" value={f.order} onChange={(e) => set("order", Number(e.target.value))} />
+          </Field>
+          <label className="flex w-fit items-center gap-2.5 sm:col-span-2">
+            <input
+              type="checkbox"
+              checked={f.featured}
+              onChange={(e) => set("featured", e.target.checked)}
+              className="h-4 w-4 accent-accent"
+            />
+            <span className="text-sm font-semibold">Show on the home page</span>
+          </label>
+        </Panel>
+
+        <Panel title="Home card" className="space-y-5">
+          <Field label="Summary">
+            <TextArea required value={f.summary} onChange={text("summary")} />
+          </Field>
+          <Field label="Highlight (optional)" hint="Wrap a number in *stars* to color it, e.g. Over *100* app installs.">
+            <TextInput value={f.metric} onChange={text("metric")} />
+          </Field>
+        </Panel>
+
+        <Panel title="Case study" className="space-y-5">
+          <Field label="Headline" hint="Page H1. Supports *accent* emphasis.">
+            <TextInput required value={f.headline} onChange={text("headline")} />
+          </Field>
+          <Field label="Intro">
+            <TextArea required value={f.intro} onChange={text("intro")} />
+          </Field>
+          <Field label="Highlight cards (up to 3)">
+            <ListEditor
+              items={f.highlights}
+              onChange={(v) => set("highlights", v)}
+              newItem={() => ({ title: "", body: "" })}
+              addLabel="Add highlight"
+              max={3}
+              renderItem={(item, update) => (
+                <div className="space-y-2">
+                  <TextInput value={item.title} onChange={(e) => update({ ...item, title: e.target.value })} placeholder="Title" />
+                  <TextInput value={item.body} onChange={(e) => update({ ...item, body: e.target.value })} placeholder="One line" />
+                </div>
+              )}
+            />
+          </Field>
+          <Field label="The challenge">
+            <TextArea required rows={4} value={f.challenge} onChange={text("challenge")} />
+          </Field>
+          <Field label="What we built">
+            <TextArea required rows={4} value={f.solution} onChange={text("solution")} />
+          </Field>
+          <Field label="What we built, bullet points">
+            <ListEditor
+              items={f.solutionPoints}
+              onChange={(v) => set("solutionPoints", v)}
+              newItem={() => ""}
+              addLabel="Add bullet"
+              renderItem={(item, update) => <TextInput value={item} onChange={(e) => update(e.target.value)} />}
+            />
+          </Field>
+          <Field label="The result">
+            <TextArea required rows={4} value={f.result} onChange={text("result")} />
+          </Field>
+        </Panel>
+
+        <Panel title="Client testimonial (optional)" className="space-y-5">
+          <Field label="Quote">
+            <TextArea
+              value={f.testimonial.quote}
+              onChange={(e) => set("testimonial", { ...f.testimonial, quote: e.target.value })}
+            />
+          </Field>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Author">
+              <TextInput
+                value={f.testimonial.author}
+                onChange={(e) => set("testimonial", { ...f.testimonial, author: e.target.value })}
+                placeholder="Owner, Mylaru Infra"
+              />
+            </Field>
+            <Field label="Role / context">
+              <TextInput
+                value={f.testimonial.role}
+                onChange={(e) => set("testimonial", { ...f.testimonial, role: e.target.value })}
+              />
+            </Field>
+          </div>
+        </Panel>
+
+        <Panel title="Media">
+          <p className="mb-4 text-sm text-muted">
+            The first item is the cover (used on the home card and the case-study header). The rest appear under “What we built”.
+          </p>
+          <MediaListField media={f.media} onChange={(v) => set("media", v)} />
+        </Panel>
+      </div>
+
+      {error && <p className="mt-6 text-sm text-accent">{error}</p>}
     </form>
   );
 }

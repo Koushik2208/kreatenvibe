@@ -4,24 +4,24 @@ import { useState } from "react";
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
 import {
-  Bold,
-  Italic,
-  Underline as UnderlineIcon,
-  Strikethrough,
-  Code,
-  CodeXml,
-  Highlighter,
-  List,
-  ListOrdered,
-  Quote,
-  Link2,
-  Unlink,
+  TextB as Bold,
+  TextItalic as Italic,
+  TextUnderline as UnderlineIcon,
+  TextStrikethrough as Strikethrough,
+  Code as Code,
+  HighlighterCircle as Highlighter,
+  ListBullets as List,
+  ListNumbers as ListOrdered,
+  Quotes as Quote,
+  LinkSimple as Link2,
+  LinkBreak as Unlink,
+  CodeBlock as CodeXml,
   Image as ImageIcon,
-  Undo2,
-  Redo2,
-  Maximize2,
-  Minimize2,
-} from "lucide-react";
+  ArrowCounterClockwise as Undo2,
+  ArrowClockwise as Redo2,
+  ArrowsOut as Maximize2,
+  ArrowsIn as Minimize2,
+} from "@phosphor-icons/react";
 
 interface ToolbarProps {
   editor: Editor;

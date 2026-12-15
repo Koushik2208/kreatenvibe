@@ -7,16 +7,17 @@ import { revalidateTag } from "next/cache";
 import action from "@/lib/handlers/action";
 import handleError from "@/lib/handlers/error";
 import { dbConnect } from "@/lib/mongoose";
-import { BlogPost, IBlogPost } from "@/database";
+import { BlogPost, type IBlogPost } from "@/database";
 import { NotFoundError } from "@/lib/http-errors";
-import type {
-  CreateBlogPostParams,
-  UpdateBlogPostParams,
-  DeleteBlogPostParams,
-  ToggleBlogPostPublishedParams,
-} from "@/types/action";
+import { toPlain } from "@/lib/utils";
+import {
+  BlogPostSchema,
+  UpdateBlogPostSchema,
+  type BlogPostInput,
+  type UpdateBlogPostInput,
+} from "@/lib/validations/blog";
 
-const PaginatedSearchParamsSchema = z.object({
+const ListParamsSchema = z.object({
   page: z.number().optional(),
   pageSize: z.number().optional(),
   query: z.string().optional(),
@@ -24,188 +25,161 @@ const PaginatedSearchParamsSchema = z.object({
   sort: z.string().optional(),
 });
 
-const CreateBlogPostSchema = z.object({
-  title: z.string().min(1, "Title is required"),
-  excerpt: z.string().min(1, "Excerpt is required"),
-  content: z.string().min(1, "Content is required"),
-  coverImage: z.object({
-    url: z.string().url("Invalid image URL"),
-    fileId: z.string().min(1, "Image file ID is required"),
-  }).optional(),
-  tags: z.array(z.string()).optional(),
-  published: z.boolean().optional(),
-  publishedAt: z.union([z.date(), z.string()]).optional(),
+const IdSchema = z.object({ id: z.string().min(1, "Blog post ID is required") });
+
+const makeSlug = (value: string) => slugify(value, { lower: true, strict: true });
+
+const isDuplicateKey = (error: unknown) =>
+  typeof error === "object" && error !== null && (error as { code?: number }).code === 11000;
+
+const duplicateSlugError = (): ErrorResponse => ({
+  success: false,
+  error: { message: "That slug is already used by another post." },
+  status: 409,
 });
 
-const UpdateBlogPostSchema = CreateBlogPostSchema.partial().extend({
-  id: z.string().min(1, "Blog Post ID is required"),
-});
+// ---------------------------------------------------------------------------
+// Public reads — published posts only
+// ---------------------------------------------------------------------------
 
-const DeleteBlogPostSchema = z.object({
-  id: z.string().min(1, "Blog Post ID is required"),
-});
+export async function getPublishedPosts(limit = 100): Promise<IBlogPost[]> {
+  try {
+    await dbConnect();
+    const posts = await BlogPost.find({ status: "published" })
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .limit(limit)
+      .lean<IBlogPost[]>();
+    return toPlain<IBlogPost[]>(posts);
+  } catch {
+    return [];
+  }
+}
 
-const TogglePublishedSchema = z.object({
-  id: z.string().min(1, "Blog Post ID is required"),
-});
+export async function getPostBySlug(slug: string): Promise<IBlogPost | null> {
+  try {
+    await dbConnect();
+    const post = await BlogPost.findOne({ slug, status: "published" }).lean<IBlogPost>();
+    return post ? toPlain<IBlogPost>(post) : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Admin reads
+// ---------------------------------------------------------------------------
 
 export async function getBlogPosts(
-  params: PaginatedSearchParams,
-  publishedOnly = false
-): Promise<ActionResponse<{ blogPosts: IBlogPost[]; total: number; page: number; pages: number }>> {
+  params: PaginatedSearchParams
+): Promise<
+  ActionResponse<{ blogPosts: IBlogPost[]; total: number; page: number; pages: number }>
+> {
   try {
-    const result = await action({
-      params,
-      schema: PaginatedSearchParamsSchema,
-    });
+    const result = await action({ params, schema: ListParamsSchema, authorize: true });
     if (result instanceof Error) throw result;
 
-    const { page = 1, pageSize = 10, query, filter } = result.params;
-    const skip = (page - 1) * pageSize;
+    const { page = 1, pageSize = 20, query, filter } = result.params;
 
     const dbQuery: QueryFilter<IBlogPost> = {};
-    if (publishedOnly) {
-      dbQuery.published = true;
-    }
-
     if (query) {
       dbQuery.$or = [
         { title: { $regex: query, $options: "i" } },
         { excerpt: { $regex: query, $options: "i" } },
-        { content: { $regex: query, $options: "i" } },
       ];
     }
+    if (filter === "published" || filter === "draft") dbQuery.status = filter;
 
-    if (filter === "published") {
-      dbQuery.published = true;
-    } else if (filter === "draft") {
-      dbQuery.published = false;
-    }
-
-    await dbConnect();
-    const blogPosts = await BlogPost.find(dbQuery)
-      .sort({ publishedAt: -1, createdAt: -1 })
-      .skip(skip)
-      .limit(pageSize)
-      .lean<IBlogPost[]>();
-
-    const total = await BlogPost.countDocuments(dbQuery);
+    const [blogPosts, total] = await Promise.all([
+      BlogPost.find(dbQuery)
+        .sort({ publishedAt: -1, createdAt: -1 })
+        .skip((page - 1) * pageSize)
+        .limit(pageSize)
+        .lean<IBlogPost[]>(),
+      BlogPost.countDocuments(dbQuery),
+    ]);
 
     return {
       success: true,
-      data: {
-        blogPosts: JSON.parse(JSON.stringify(blogPosts)),
-        total,
-        page,
-        pages: Math.ceil(total / pageSize),
-      },
+      data: { blogPosts: toPlain(blogPosts), total, page, pages: Math.ceil(total / pageSize) },
     };
   } catch (error) {
     return handleError(error) as ErrorResponse;
   }
 }
 
-export async function getBlogPostById(
-  id: string
-): Promise<ActionResponse<IBlogPost>> {
+export async function getBlogPostById(id: string): Promise<ActionResponse<IBlogPost>> {
   try {
-    await dbConnect();
-    const blogPost = await BlogPost.findById(id).lean<IBlogPost>();
-    if (!blogPost) throw new NotFoundError("Blog post");
-    return { success: true, data: JSON.parse(JSON.stringify(blogPost)) };
+    const result = await action({ params: { id }, schema: IdSchema, authorize: true });
+    if (result instanceof Error) throw result;
+    const post = await BlogPost.findById(id).lean<IBlogPost>();
+    if (!post) throw new NotFoundError("Blog post");
+    return { success: true, data: toPlain(post) };
   } catch (error) {
     return handleError(error) as ErrorResponse;
   }
 }
 
-export async function getBlogPostBySlug(
-  slug: string
-): Promise<ActionResponse<IBlogPost>> {
-  try {
-    await dbConnect();
-    const blogPost = await BlogPost.findOne({ slug }).lean<IBlogPost>();
-    if (!blogPost) throw new NotFoundError("Blog post");
-    return { success: true, data: JSON.parse(JSON.stringify(blogPost)) };
-  } catch (error) {
-    return handleError(error) as ErrorResponse;
-  }
-}
+// ---------------------------------------------------------------------------
+// Mutations
+// ---------------------------------------------------------------------------
 
 export async function createBlogPost(
-  params: CreateBlogPostParams
+  params: BlogPostInput
 ): Promise<ActionResponse<IBlogPost>> {
   try {
-    const result = await action({
-      params,
-      schema: CreateBlogPostSchema,
-      authorize: true,
-    });
+    const result = await action({ params, schema: BlogPostSchema, authorize: true });
     if (result instanceof Error) throw result;
 
-    const blogPostData: Partial<IBlogPost> = {
-      ...result.params,
-      slug: slugify(result.params.title, { lower: true, strict: true }),
-      publishedAt: result.params.publishedAt ? new Date(result.params.publishedAt) : undefined,
-    };
-
-    if (result.params.published && !result.params.publishedAt) {
-      blogPostData.publishedAt = new Date();
-    }
-
-    const created = await BlogPost.create(blogPostData);
+    const { publishedAt, slug, ...rest } = result.params;
+    const isPublished = rest.status === "published";
+    const created = await BlogPost.create({
+      ...rest,
+      slug: slug || makeSlug(rest.title),
+      publishedAt: publishedAt ? new Date(publishedAt) : isPublished ? new Date() : undefined,
+    });
     revalidateTag("sitemap-blogs", "max");
-    return { success: true, data: JSON.parse(JSON.stringify(created.toObject())) };
+    return { success: true, data: toPlain(created.toObject()) };
   } catch (error) {
+    if (isDuplicateKey(error)) return duplicateSlugError();
     return handleError(error) as ErrorResponse;
   }
 }
 
 export async function updateBlogPost(
-  params: UpdateBlogPostParams
+  params: UpdateBlogPostInput
 ): Promise<ActionResponse<IBlogPost>> {
   try {
-    const result = await action({
-      params,
-      schema: UpdateBlogPostSchema,
-      authorize: true,
-    });
+    const result = await action({ params, schema: UpdateBlogPostSchema, authorize: true });
     if (result instanceof Error) throw result;
 
-    const { id, publishedAt: publishedAtInput, ...rest } = result.params;
-    const updateData: Partial<IBlogPost> = {
-      ...rest,
-      ...(publishedAtInput ? { publishedAt: new Date(publishedAtInput) } : {}),
-    };
+    const { id, publishedAt, slug, ...rest } = result.params;
+    const data: Partial<IBlogPost> = { ...rest };
+    if (slug) data.slug = slug;
+    if (publishedAt) data.publishedAt = new Date(publishedAt);
 
-    if (updateData.title) {
-      updateData.slug = slugify(updateData.title, { lower: true, strict: true });
+    if (rest.status === "published" && !data.publishedAt) {
+      const existing = await BlogPost.findById(id).select("publishedAt").lean<IBlogPost>();
+      if (!existing?.publishedAt) data.publishedAt = new Date();
     }
 
-    if (updateData.published === true && !updateData.publishedAt) {
-      updateData.publishedAt = new Date();
-    }
-
-    const updated = await BlogPost.findByIdAndUpdate(id, updateData, {
+    const updated = await BlogPost.findByIdAndUpdate(id, data, {
       returnDocument: "after",
     }).lean<IBlogPost>();
     if (!updated) throw new NotFoundError("Blog post");
 
     revalidateTag("sitemap-blogs", "max");
-    return { success: true, data: JSON.parse(JSON.stringify(updated)) };
+    return { success: true, data: toPlain(updated) };
   } catch (error) {
+    if (isDuplicateKey(error)) return duplicateSlugError();
     return handleError(error) as ErrorResponse;
   }
 }
 
-export async function deleteBlogPost(
-  params: DeleteBlogPostParams
-): Promise<ActionResponse<{ id: string }>> {
+export async function deleteBlogPost(params: {
+  id: string;
+}): Promise<ActionResponse<{ id: string }>> {
   try {
-    const result = await action({
-      params,
-      schema: DeleteBlogPostSchema,
-      authorize: true,
-    });
+    const result = await action({ params, schema: IdSchema, authorize: true });
     if (result instanceof Error) throw result;
 
     const deleted = await BlogPost.findByIdAndDelete(result.params.id);
@@ -213,36 +187,6 @@ export async function deleteBlogPost(
 
     revalidateTag("sitemap-blogs", "max");
     return { success: true, data: { id: result.params.id } };
-  } catch (error) {
-    return handleError(error) as ErrorResponse;
-  }
-}
-
-export async function togglePublished(
-  params: ToggleBlogPostPublishedParams
-): Promise<ActionResponse<IBlogPost>> {
-  try {
-    const result = await action({
-      params,
-      schema: TogglePublishedSchema,
-      authorize: true,
-    });
-    if (result instanceof Error) throw result;
-
-    await dbConnect();
-    const blogPost = await BlogPost.findById(result.params.id);
-    if (!blogPost) throw new NotFoundError("Blog post");
-
-    blogPost.published = !blogPost.published;
-    if (blogPost.published) {
-      blogPost.publishedAt = new Date();
-    } else {
-      blogPost.publishedAt = undefined;
-    }
-
-    await blogPost.save();
-    revalidateTag("sitemap-blogs", "max");
-    return { success: true, data: JSON.parse(JSON.stringify(blogPost.toObject())) };
   } catch (error) {
     return handleError(error) as ErrorResponse;
   }

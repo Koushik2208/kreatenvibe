@@ -1,18 +1,17 @@
 import { Metadata } from "next";
-import Link from "next/link";
-import { CONTACT } from "@/lib/contact";
+import { SITE } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | KreatenVibe",
+  title: "Terms of Service | Kreatenvibe",
   description:
-    "Terms of Service for KreatenVibe. Guidelines and terms governing custom software engineering engagements, IP ownership, and project collaboration.",
+    "Terms of Service for Kreatenvibe. Guidelines and terms governing custom software engineering engagements, IP ownership, and project collaboration.",
   alternates: {
     canonical: "https://kreatenvibe.com/terms",
   },
   openGraph: {
-    title: "Terms of Service | KreatenVibe",
+    title: "Terms of Service | Kreatenvibe",
     description:
-      "Terms of Service for KreatenVibe. Guidelines and terms governing custom software engineering engagements, IP ownership, and project collaboration.",
+      "Terms of Service for Kreatenvibe. Guidelines and terms governing custom software engineering engagements, IP ownership, and project collaboration.",
     url: "https://kreatenvibe.com/terms",
     type: "website",
   },
@@ -20,14 +19,14 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="bg-background text-foreground">
+    <div className="bg-background text-foreground">
       {/* Hero */}
-      <section className="mx-auto max-w-5xl px-6 pb-16 pt-20 lg:px-8 lg:pb-24 lg:pt-32">
-        <p className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-accent">
+      <section className="mx-auto max-w-narrow px-6 pb-16 pt-16 sm:px-10 lg:pb-24 lg:pt-24">
+        <p className="font-heading text-sm font-medium uppercase tracking-[0.12em] text-accent-strong">
           Legal &amp; Transparency
         </p>
 
-        <h1 className="mt-6 font-heading text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+        <h1 className="mt-6 text-h1-sm font-heading font-bold">
           Terms of Service
         </h1>
 
@@ -41,7 +40,7 @@ export default function TermsPage() {
               1. Acceptance of Terms
             </h2>
             <p>
-              By accessing the KreatenVibe website or engaging our custom software development and engineering services, you agree to comply with and be bound by these Terms of Service. If you disagree with any portion of these terms, please contact us prior to initiating project work.
+              By accessing the Kreatenvibe website or engaging our custom software development and engineering services, you agree to comply with and be bound by these Terms of Service. If you disagree with any portion of these terms, please contact us prior to initiating project work.
             </p>
           </section>
 
@@ -50,7 +49,7 @@ export default function TermsPage() {
               2. Custom Software &amp; Engineering Services
             </h2>
             <p>
-              KreatenVibe designs, architectures, and develops custom digital systems, CRM platforms, internal dashboards, and workflow automations. Each client project is executed under an agreed Statement of Work (SOW) or proposal defining scope, timeline, milestones, and deliverables.
+              Kreatenvibe designs, architectures, and develops custom digital systems, CRM platforms, internal dashboards, and workflow automations. Each client project is executed under an agreed Statement of Work (SOW) or proposal defining scope, timeline, milestones, and deliverables.
             </p>
           </section>
 
@@ -93,31 +92,15 @@ export default function TermsPage() {
               For legal questions regarding our terms or custom enterprise contracts, contact our engineering and management team:
             </p>
             <div className="rounded-2xl border border-foreground/10 bg-[#f7f6f3] p-6 text-sm text-foreground">
-              <p className="font-bold">KreatenVibe</p>
-              <p className="mt-1 text-muted">Email: <a href={`mailto:${CONTACT.email}`} className="text-accent underline">{CONTACT.email}</a></p>
-              <p className="mt-1 text-muted">WhatsApp / Phone: <a href={CONTACT.whatsappUrl} className="text-accent underline">{CONTACT.phoneDisplay}</a></p>
+              <p className="font-bold">Kreatenvibe</p>
+              <p className="mt-1 text-muted">Email: <a href={`mailto:${SITE.email}`} className="text-accent underline">{SITE.email}</a></p>
             </div>
           </section>
         </div>
       </section>
 
       {/* Back to Home CTA */}
-      <section className="border-t border-foreground/5 bg-[#fbfaf8] py-16">
-        <div className="mx-auto max-w-5xl px-6 lg:px-8 flex items-center justify-between">
-          <Link
-            href="/"
-            className="text-sm font-semibold text-foreground hover:text-accent transition-colors"
-          >
-            ← Back to Homepage
-          </Link>
-          <Link
-            href="/contact"
-            className="rounded-full bg-primary px-6 py-2.5 text-xs font-semibold text-white"
-          >
-            Start a Conversation
-          </Link>
-        </div>
-      </section>
-    </main>
+
+    </div>
   );
 }

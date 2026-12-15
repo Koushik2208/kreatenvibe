@@ -1,44 +1,41 @@
 import type { Metadata } from "next";
-import localFont from 'next/font/local'
+import localFont from "next/font/local";
 import "./globals.css";
+import { SITE, SOCIAL_LINKS } from "@/config/site";
 
-const bricolage = localFont({
-  src: "./fonts/BricolageGrotesque.ttf",
-  variable: "--font-bricolage",
+const josefin = localFont({
+  src: "./fonts/JosefinSans.ttf",
+  variable: "--font-josefin",
+  weight: "100 700",
+  display: "swap",
 });
 
-const manrope = localFont({
-  src: "./fonts/Manrope.ttf",
-  variable: "--font-manrope",
+const montserrat = localFont({
+  src: "./fonts/Montserrat.ttf",
+  variable: "--font-montserrat",
+  weight: "100 900",
+  display: "swap",
 });
+
+const TITLE = `${SITE.name} — ${SITE.tagline}`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://kreatenvibe.com"),
-  title: {
-    default: "KreatenVibe — Custom Business Software & Digital Solutions",
-    template: "%s | KreatenVibe",
-  },
-  description:
-    "KreatenVibe builds custom business software, CRM systems, websites, web applications, and AI-powered automation for growing businesses.",
-  alternates: {
-    canonical: "/",
-  },
-  icons: {
-    icon: "/icon.png",
-  },
+  metadataBase: new URL(SITE.url),
+  title: { default: TITLE, template: `%s | ${SITE.name}` },
+  description: SITE.description,
+  alternates: { canonical: "/" },
+  icons: { icon: "/icon.png" },
   openGraph: {
-    title: "KreatenVibe — Custom Business Software & Digital Solutions",
-    description:
-      "KreatenVibe builds custom business software, CRM systems, websites, web applications, and AI-powered automation for growing businesses.",
-    siteName: "KreatenVibe",
-    url: "https://kreatenvibe.com",
+    title: TITLE,
+    description: SITE.description,
+    siteName: SITE.name,
+    url: SITE.url,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "KreatenVibe — Custom Business Software & Digital Solutions",
-    description:
-      "KreatenVibe builds custom business software, CRM systems, websites, web applications, and AI-powered automation for growing businesses.",
+    title: TITLE,
+    description: SITE.description,
   },
 };
 
@@ -47,45 +44,36 @@ const organizationAndWebsiteSchema = {
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://kreatenvibe.com/#organization",
-      name: "KreatenVibe",
-      url: "https://kreatenvibe.com",
+      "@id": `${SITE.url}/#organization`,
+      name: SITE.name,
+      url: SITE.url,
       logo: {
         "@type": "ImageObject",
-        "@id": "https://kreatenvibe.com/#logo",
-        url: "https://kreatenvibe.com/logo/kreatenvibe-logo.png",
-        caption: "KreatenVibe",
+        "@id": `${SITE.url}/#logo`,
+        url: `${SITE.url}${SITE.logo.dark}`,
+        caption: SITE.name,
       },
-      image: "https://kreatenvibe.com/logo/kreatenvibe-logo.png",
-      email: "kreatenvibe@gmail.com",
-      telephone: "+919354126455",
-      sameAs: [
-        "https://www.instagram.com/kreatenvibe/",
-        "https://x.com/kreatenvibe",
-        "https://www.youtube.com/@kreatenvibe",
-      ],
+      image: `${SITE.url}${SITE.logo.dark}`,
+      email: SITE.email,
+      sameAs: SOCIAL_LINKS.map((s) => s.href),
     },
     {
       "@type": "WebSite",
-      "@id": "https://kreatenvibe.com/#website",
-      url: "https://kreatenvibe.com",
-      name: "KreatenVibe",
-      publisher: {
-        "@id": "https://kreatenvibe.com/#organization",
-      },
+      "@id": `${SITE.url}/#website`,
+      url: SITE.url,
+      name: SITE.name,
+      publisher: { "@id": `${SITE.url}/#organization` },
     },
   ],
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${manrope.variable} h-full antialiased`}
+      className={`${josefin.variable} ${montserrat.variable} h-full antialiased`}
     >
       <head>
         <script

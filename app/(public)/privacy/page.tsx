@@ -1,18 +1,17 @@
 import { Metadata } from "next";
-import Link from "next/link";
-import { CONTACT } from "@/lib/contact";
+import { SITE } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | KreatenVibe",
+  title: "Privacy Policy | Kreatenvibe",
   description:
-    "Privacy Policy for KreatenVibe. Learn how we handle project inquiries, client communication, and operational data with strict confidentiality.",
+    "Privacy Policy for Kreatenvibe. Learn how we handle project inquiries, client communication, and operational data with strict confidentiality.",
   alternates: {
     canonical: "https://kreatenvibe.com/privacy",
   },
   openGraph: {
-    title: "Privacy Policy | KreatenVibe",
+    title: "Privacy Policy | Kreatenvibe",
     description:
-      "Privacy Policy for KreatenVibe. Learn how we handle project inquiries, client communication, and operational data with strict confidentiality.",
+      "Privacy Policy for Kreatenvibe. Learn how we handle project inquiries, client communication, and operational data with strict confidentiality.",
     url: "https://kreatenvibe.com/privacy",
     type: "website",
   },
@@ -20,14 +19,14 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="bg-background text-foreground">
+    <div className="bg-background text-foreground">
       {/* Hero */}
-      <section className="mx-auto max-w-5xl px-6 pb-16 pt-20 lg:px-8 lg:pb-24 lg:pt-32">
-        <p className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-accent">
+      <section className="mx-auto max-w-narrow px-6 pb-16 pt-16 sm:px-10 lg:pb-24 lg:pt-24">
+        <p className="font-heading text-sm font-medium uppercase tracking-[0.12em] text-accent-strong">
           Legal &amp; Transparency
         </p>
 
-        <h1 className="mt-6 font-heading text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+        <h1 className="mt-6 text-h1-sm font-heading font-bold">
           Privacy Policy
         </h1>
 
@@ -41,7 +40,7 @@ export default function PrivacyPage() {
               1. Overview
             </h2>
             <p>
-              KreatenVibe (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) provides custom business software, CRM systems, web applications, and digital workflow engineering for growing businesses. We respect your privacy and are committed to protecting the personal and operational data you share with us.
+              Kreatenvibe (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) provides custom business software, CRM systems, web applications, and digital workflow engineering for growing businesses. We respect your privacy and are committed to protecting the personal and operational data you share with us.
             </p>
           </section>
 
@@ -100,31 +99,15 @@ export default function PrivacyPage() {
               You have the right to request access to, correction of, or deletion of your personal contact information. If you have questions regarding this Privacy Policy, contact us directly:
             </p>
             <div className="rounded-2xl border border-foreground/10 bg-[#f7f6f3] p-6 text-sm text-foreground">
-              <p className="font-bold">KreatenVibe</p>
-              <p className="mt-1 text-muted">Email: <a href={`mailto:${CONTACT.email}`} className="text-accent underline">{CONTACT.email}</a></p>
-              <p className="mt-1 text-muted">WhatsApp / Phone: <a href={CONTACT.whatsappUrl} className="text-accent underline">{CONTACT.phoneDisplay}</a></p>
+              <p className="font-bold">Kreatenvibe</p>
+              <p className="mt-1 text-muted">Email: <a href={`mailto:${SITE.email}`} className="text-accent underline">{SITE.email}</a></p>
             </div>
           </section>
         </div>
       </section>
 
       {/* Back to Home CTA */}
-      <section className="border-t border-foreground/5 bg-[#fbfaf8] py-16">
-        <div className="mx-auto max-w-5xl px-6 lg:px-8 flex items-center justify-between">
-          <Link
-            href="/"
-            className="text-sm font-semibold text-foreground hover:text-accent transition-colors"
-          >
-            ← Back to Homepage
-          </Link>
-          <Link
-            href="/contact"
-            className="rounded-full bg-primary px-6 py-2.5 text-xs font-semibold text-white"
-          >
-            Start a Conversation
-          </Link>
-        </div>
-      </section>
-    </main>
+
+    </div>
   );
 }

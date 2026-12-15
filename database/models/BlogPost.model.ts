@@ -1,23 +1,20 @@
-import { Schema, model, models, Document, Types } from "mongoose";
+import { Schema, model, models, Types } from "mongoose";
+import type { ContentStatus } from "./Project.model";
 
 export interface IBlogPost {
   _id?: Types.ObjectId;
   title: string;
   slug: string;
   excerpt: string;
+  /** Markdown. */
   content: string;
-  coverImage?: {
-    url: string;
-    fileId: string;
-  };
-  tags?: string[];
-  published: boolean;
+  category: string;
+  coverImage?: { url: string; fileId: string };
+  status: ContentStatus;
   publishedAt?: Date;
   createdAt?: Date;
   updatedAt?: Date;
 }
-
-export interface IBlogPostDoc extends Omit<IBlogPost, "_id">, Document {}
 
 const BlogPostSchema = new Schema<IBlogPost>(
   {
@@ -25,21 +22,18 @@ const BlogPostSchema = new Schema<IBlogPost>(
     slug: { type: String, required: true, unique: true },
     excerpt: { type: String, required: true },
     content: { type: String, required: true },
+    category: { type: String, required: true, default: "Business" },
     coverImage: {
       url: { type: String },
       fileId: { type: String, default: "" },
     },
-    tags: { type: [String], default: [] },
-    published: { type: Boolean, default: false },
+    status: { type: String, enum: ["draft", "published"], default: "draft" },
     publishedAt: { type: Date },
   },
   { timestamps: true }
 );
 
-// Indexes
-BlogPostSchema.index({ slug: 1 }, { unique: true });
-BlogPostSchema.index({ published: 1 });
-BlogPostSchema.index({ tags: 1 });
+BlogPostSchema.index({ status: 1, publishedAt: -1 });
 
 const BlogPost = models?.BlogPost || model<IBlogPost>("BlogPost", BlogPostSchema);
 export default BlogPost;
