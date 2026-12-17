@@ -7,9 +7,12 @@ export const ABOUT = {
     lead: "Kreatenvibe is a small, hands-on studio. We build the websites, apps, and dashboards, and bring in trusted designers when a project needs them. You work directly with the people building it, no agency layers in between.",
   },
   story: {
-    /** Set to a public path or ImageKit URL once you have a photo. */
-    portrait: "" as string,
-    portraitAlt: "Founder of Kreatenvibe",
+    /** ImageKit; `f-auto` serves WebP/AVIF where supported. */
+    portrait: "https://ik.imagekit.io/qg9tid500w/bgB-2-strong.png?tr=f-auto,w-1000" as string,
+    /** 1200x630 social card: portrait padded onto the same dark background. */
+    ogImage:
+      "https://ik.imagekit.io/qg9tid500w/bgB-2-strong.png?tr=w-1200,h-630,cm-pad_resize,bg-141414" as string,
+    portraitAlt: "Portrait of the founder of Kreatenvibe",
     title: "Specialist builder, not a one-size shop",
     paragraphs: [
       "We build fast, modern web experiences, and bring in design from people we trust when a project calls for it. You get the build and the look handled together, without juggling separate freelancers yourself.",

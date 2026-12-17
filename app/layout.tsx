@@ -24,7 +24,6 @@ export const metadata: Metadata = {
   title: { default: TITLE, template: `%s | ${SITE.name}` },
   description: SITE.description,
   alternates: { canonical: "/" },
-  icons: { icon: "/icon.png" },
   openGraph: {
     title: TITLE,
     description: SITE.description,
